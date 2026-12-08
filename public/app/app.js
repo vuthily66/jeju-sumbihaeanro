@@ -747,7 +747,7 @@
           </button>
           <div class="layers-panel" id="layersPanel" hidden>
             <p>${esc(t('ly.title'))}</p>
-            ${[['toilet', '🚻'], ['access', '♿'], ['parking', '🅿️'], ['local', '🍡']].map(([id, em]) => `
+            ${[['toilet', '🚻'], ['access', '♿'], ['parking', '🅿️'], ['bike', '🚲'], ['local', '🍡']].map(([id, em]) => `
               <button class="ly-item" data-action="map-layer" data-id="${id}" aria-pressed="${mapLayers.has(id)}">
                 <span class="ly-em" aria-hidden="true">${em}</span><span>${esc(t('ly.' + id))}</span><i aria-hidden="true"></i>
               </button>`).join('')}
@@ -893,6 +893,8 @@
     const course = mapCourse && COURSES.find((c) => c.id === mapCourse);
     if (course) drawCourse(m, course);
     drawLayers(m);
+    // 자전거 코스를 고르면 자전거 대여소도 함께 보여 줌 (레이어 설정은 그대로 둠)
+    if (course && course.bike && !mapLayers.has('bike')) layerGroups.bike.addTo(m);
     Hidden.draw(m); // 히든 골목 (숨은 포토존)
     const place = mapFocusPlace && findPlace(mapFocusPlace.kind, mapFocusPlace.id);
     mapFocusPlace = null;
@@ -984,6 +986,7 @@
 
   // ── 지도 레이어: 공중화장실 · 무장애 길 · 공영주차장(혼잡도) · 체험/맛집 ──
   const FAC = window.FACILITIES || { toilets: [], parking: [], paths: [] };
+  FAC.bikes = FAC.bikes || [];
   const LOCALS = window.LOCAL || { experiences: [], food: [] };
   const ptext = (o) => o[lang] || o.en || o.ko; // 장소 글자 (ko·en·zh·ja·vi, 빠진 언어는 영어)
   let layerGroups = {};
@@ -1011,6 +1014,7 @@
     if (kind === 'toilet') { item = pick(FAC.toilets); emoji = '🚻'; name = item && ptext(item); }
     if (kind === 'parking') { item = pick(FAC.parking); emoji = '🅿️'; name = item && ptext(item); }
     if (kind === 'access') { item = pick(FAC.paths); emoji = '♿'; name = item && ptext(item); }
+    if (kind === 'bike') { item = pick(FAC.bikes); emoji = '🚲'; name = item && ptext(item).name; }
     if (kind === 'exp') { item = pick(LOCALS.experiences); emoji = item && item.emoji; name = item && ptext(item).name; }
     if (kind === 'food') { item = pick(LOCALS.food); emoji = item && item.emoji; name = item && ptext(item).name; }
     if (!item) return null;
@@ -1020,14 +1024,16 @@
   function facIcon(kind, item) {
     if (kind === 'parking') { const lv = parkingLevel(item); return `<span class="fac fac-parking"><b>P</b><i class="cong c-${lv}">${esc(t('cg.est'))} ${esc(t('cg.' + lv))}</i></span>`; }
     if (kind === 'toilet') return `<span class="fac fac-toilet">🚻${item.access ? '<i>♿</i>' : ''}</span>`;
+    if (kind === 'bike') return `<span class="fac fac-bike">🚲${item.ebike ? '<i>⚡</i>' : ''}</span>`;
     return `<span class="fac fac-local fac-${item.type || 'exp'}">${item.emoji}</span>`;
   }
   function drawLayers(m) {
     layerGroups = {};
     const mk = (kind, item) => L.marker([item.lat, item.lng], {
-      icon: L.divIcon({ className: 'fac-icon', html: facIcon(kind, item), iconSize: [0, 0] }), title: kind === 'exp' || kind === 'food' ? ptext(item).name : ptext(item), zIndexOffset: -200,
+      icon: L.divIcon({ className: 'fac-icon', html: facIcon(kind, item), iconSize: [0, 0] }), title: kind === 'exp' || kind === 'food' || kind === 'bike' ? ptext(item).name : ptext(item), zIndexOffset: -200,
     }).on('click', () => { const p = findPlace(kind, item.id); if (p) openDirections(p); });
     layerGroups.toilet = L.layerGroup(FAC.toilets.map((x) => mk('toilet', x)));
+    layerGroups.bike = L.layerGroup(FAC.bikes.map((x) => mk('bike', x)));
     layerGroups.parking = L.layerGroup(FAC.parking.map((x) => mk('parking', x)));
     layerGroups.local = L.layerGroup([...LOCALS.experiences.map((x) => mk('exp', x)), ...LOCALS.food.map((x) => mk('food', x))]);
     // 무장애 길: 연두색 굵은 길 + 가운데 흰 점선, 가운데쯤 ♿ 표시
@@ -1050,7 +1056,7 @@
   }
   // 카드에서 누른 장소를 지도에 보여 주기: 그 종류의 레이어를 켜고 지도 탭으로
   function focusPlace(kind, id) {
-    const layer = { toilet: 'toilet', parking: 'parking', access: 'access', exp: 'local', food: 'local' }[kind];
+    const layer = { toilet: 'toilet', parking: 'parking', access: 'access', bike: 'bike', exp: 'local', food: 'local' }[kind];
     if (layer && !mapLayers.has(layer)) toggleLayer(layer, true);
     mapFocusPlace = { kind, id };
     mapSelected = null; mapCourse = null;
@@ -1075,7 +1081,7 @@
     const it = place.item;
     if (place.kind === 'parking') { const lv = parkingLevel(it); return `<span class="bdg cong c-${lv}">${esc(t('cg.est'))} · ${esc(t('cg.' + lv))}</span>`; }
     if (place.kind === 'toilet') return it.access ? `<span class="bdg ok">♿ ${esc(t('lc.wcAccess'))}</span>` : '';
-    if (place.kind === 'food') { const o = openState(it); return `<span class="bdg op-${o.k}">${esc(o.label)}</span>`; }
+    if (place.kind === 'food' || place.kind === 'bike') { const o = openState(it); return `<span class="bdg op-${o.k}">${esc(o.label)}</span>`; }
     if (place.kind === 'exp') return `<span class="bdg book-${it.booking}">${esc(t('bk.' + it.booking))}</span>`;
     if (place.kind === 'access') return `<span class="bdg ok">♿ ${esc(t('lc.kind.access'))}</span>`;
     return '';
@@ -1146,7 +1152,7 @@
     el.querySelector('.dir-close').focus();
     Narrator.say(el._speech); // "흑돼지 구이집까지 남쪽으로 약 320미터, 걸어서 약 6분이에요"
   }
-  const isSample = (place) => ['toilet', 'parking', 'access', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
+  const isSample = (place) => ['toilet', 'parking', 'access', 'bike', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
 
   // ── 홈: 한눈에 보는 마을 그림 지도 (움직이지 않는 미리보기, 누르면 지도 탭으로) ──
   // 홈은 위성/그림 설정과 상관없이 항상 그림 지도
@@ -1226,6 +1232,10 @@
       L.polyline(line, { color: '#fff', weight: 9, opacity: 0.85, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(m);
       L.polyline(line, { color: '#a35cff', weight: 4, dashArray: '2 10', lineCap: 'round', className: 'route-dash', interactive: false }).addTo(m);
       if (done > 0) L.polyline(line.slice(0, done + 1), { color: '#a35cff', weight: 6, lineCap: 'round', interactive: false }).addTo(m);
+      // 자전거 코스: 자전거 대여소를 경로와 함께 (목록 썸네일에서는 빼서 깔끔하게)
+      if (c.bike && mode !== 'thumb') FAC.bikes.forEach((b) => L.marker([b.lat, b.lng], {
+        icon: L.divIcon({ className: 'fac-icon', html: facIcon('bike', b), iconSize: [0, 0] }), title: ptext(b).name, zIndexOffset: -200,
+      }).on('click', () => { const p = findPlace('bike', b.id); if (p) openDirections(p); }).addTo(m));
       stops.forEach((s, i) => {
         const state = i < done ? 'done' : i === current ? 'current' : '';
         L.marker(ll(s), {
@@ -1474,6 +1484,21 @@
                 <button class="mini-listen" data-action="listen" data-id="${s.id}" aria-label="${esc(t('course.listenAria', { name: s.name }))}">${ICON.wave}</button>
               </li>`).join('')}
           </ol>
+          ${c.bike && FAC.bikes.length ? `
+          <section class="bike-shops">
+            <h3>🚲 ${esc(t('bk.title'))}</h3>
+            <p class="bk-lead">${esc(t('bk.lead'))}</p>
+            ${FAC.bikes.map((b) => { const o = openState(b), near = courseStops(c).map((s) => ({ s, d: meters(s, b) })).sort((x, y) => x.d - y.d)[0]; return `
+              <button class="lc-card bk-shop" data-action="place" data-kind="bike" data-id="${b.id}">
+                <span class="lc-emoji" aria-hidden="true">🚲</span>
+                <span class="lc-main">
+                  <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${b.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${b.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg sample">${esc(t('lc.sample'))}</span></span>
+                  <strong>${esc(ptext(b).name)}</strong>
+                  <span class="lc-meta">${esc(ptext(b).note)} · 🕐 ${b.hours.join('–')}${near ? ` · ${esc(t('bk.near', { name: shortName(near.s), d: fmtM(near.d) }))}` : ''}</span>
+                </span>
+                <span class="lc-go" aria-hidden="true">${ICON.chev}</span>
+              </button>`; }).join('')}
+          </section>` : ''}
         </div>
         <div class="cta-bar">
           ${resume ? `<button class="btn" data-action="walk-restart" data-id="${c.id}">${esc(t('course.restart'))}</button>` : ''}
@@ -3116,6 +3141,7 @@
   // · 답 아래 버튼으로 지도 이동 · 해설 듣기 · 코스 보기 등 바로 실행. 음성 안내가 켜져 있으면 소리로도 답함
   const Docent = (() => {
     const KW = {
+      bike: ['자전거', '바이크', '라이딩', 'bike', 'bicycle', 'cycling', 'cycle', '自行车', '单车', '骑行', '自転車', 'サイクル', 'xe đạp'],
       greet: ['안녕', '반가', '하이', 'hello', ' hi ', ' hey', '你好', '您好', 'こんにちは', 'xin chào', 'chào'],
       thanks: ['고마', '감사', '땡큐', 'thank', '谢谢', 'ありがとう', 'cảm ơn'],
       sumbi: ['숨비', '휘파람', '숨소리', 'sumbi', 'whistle', 'breath', '呼吸', '口哨', 'スムビ', '口笛','tiếng thở', 'huýt sáo'],
@@ -3185,6 +3211,12 @@
             [{ label: t('bot.act.map'), act: `place:food:${best.c.id}` }, { label: t('bot.act.path'), act: `place:access:${FAC.paths[0].id}` }]);
         }
       }
+      if (has(q, KW.bike) && FAC.bikes.length) {
+        const list = near(FAC.bikes), n = list[0];
+        return A('bike', { name: ptext(n.x).name, from: fromLabel(), d: fmtM(n.d * 1.3), status: openState(n.x).label,
+          others: join(list.slice(1).map((o) => ptext(o.x).name)) },
+          [{ label: t('bot.act.map'), act: `place:bike:${n.x.id}` }, { label: t('bot.act.course'), act: 'course:full' }]);
+      }
       if (has(q, KW.sumbi)) return A('sumbi', {}, [{ label: t('bot.act.listen'), act: 'listen:museum' }]);
       if (has(q, KW.toilet)) {
         const list = near(FAC.toilets), n = list[0];
@@ -3241,7 +3273,7 @@
     drawer.className = 'chat'; drawer.hidden = true;
     drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-modal', 'true'); drawer.setAttribute('aria-labelledby', 'chatTitle');
     document.body.append(fab, drawer);
-    const FAQ = ['sumbi', 'toilet', 'stroller', 'homes', 'hidden'];
+    const FAQ = ['sumbi', 'bike', 'toilet', 'stroller', 'homes', 'hidden'];
 
     function drawFab() {
       fab.setAttribute('aria-label', t('bot.open'));
@@ -3680,6 +3712,14 @@
             <span class="lc-badges"><span class="bdg cong c-${lv}">${esc(t('cg.est'))} · ${esc(t('cg.' + lv))}</span><span class="bdg sample">${esc(t('lc.sample'))}</span></span>
             <strong>${esc(ptext(it))}</strong><span class="lc-meta">${esc(walkFrom(it))}</span>
           </span>`); }).join('') + `<p class="lc-note">${esc(t('ly.estimated', { t: kstClock() }))}</p>`)
+        + sec(t('bk.title'), FAC.bikes.map((it) => { const o = openState(it); return card('bike', it, `
+          <span class="lc-emoji" aria-hidden="true">🚲</span>
+          <span class="lc-main">
+            <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${it.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${it.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg sample">${esc(t('lc.sample'))}</span></span>
+            <strong>${esc(ptext(it).name)}</strong>
+            <span class="lc-desc">${esc(ptext(it).note)}</span>
+            <span class="lc-meta">${esc(walkFrom(it))} · 🕐 ${it.hours.join('–')}</span>
+          </span>`); }).join(''))
         + sec(t('lc.kind.toilet'), FAC.toilets.map((it) => card('toilet', it, `
           <span class="lc-emoji" aria-hidden="true">🚻</span>
           <span class="lc-main">

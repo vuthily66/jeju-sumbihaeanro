@@ -1945,3 +1945,10 @@ body.chat-open .chat-fab { display: none !important; }
 .tk-home-txt span { font-size: 12.5px; color: var(--text-2); }
 .tk-home .go { color: var(--text-3); }
 .tk-spotbtn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 12px 0 0; padding: 12px 14px; border: 1px solid #e3d6ff; border-radius: 16px; background: #f8f4ff; color: var(--accent); font-size: 14px; font-weight: 800; cursor: pointer; text-align: left; }
+/* ── 자전거 대여소 (지도 아이콘 · 코스 화면 목록) ── */
+.fac-bike { width: 32px; height: 32px; justify-content: center; border-radius: 10px; background: #fff; border: 2px solid #2f9e6a; font-size: 16px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); }
+.fac-bike i { position: absolute; right: -8px; bottom: -6px; font-style: normal; font-size: 10px; background: #f5b400; border-radius: 50%; width: 16px; height: 16px; display: grid; place-items: center; border: 1.5px solid #fff; }
+.course.detail .bike-shops { margin-top: 22px; }
+.course.detail .bike-shops h3 + .bk-lead { margin-bottom: 10px; }
+.course.detail .bike-shops h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.course.detail .bike-shops .bk-lead { margin: -4px 0 2px; font-size: 13px; color: var(--muted, #6b6f7b); }

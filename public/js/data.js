@@ -243,6 +243,8 @@ window.COURSES = [
     stops: ['museum', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'jongdal'],
   },
 ];
+// 자전거로 갈 수 있는 코스: 코스 화면·지도에서 자전거 대여소(FACILITIES.bikes)를 함께 보여 줌
+['full', 'west', 'east'].forEach((id) => { window.COURSES.find((c) => c.id === id).bike = true; });
 
 // ── 상황별 맞춤 추천 코스 (지도 위 칩으로 고름) ──
 // · curated: true 인 코스만 지도 위 칩에 나옴. 코스 탭·따라가기에서도 그대로 쓸 수 있음
@@ -312,6 +314,23 @@ window.FACILITIES = {
     { id: 'p-museum', lat: 33.5236, lng: 126.8622, busy: 0.1, ko: '해녀박물관 주차장', en: 'Haenyeo Museum parking', zh: '海女博物馆停车场', ja: '海女博物館の駐車場', vi: 'Bãi đỗ xe Bảo tàng Hải nữ' },
     { id: 'p-jimi', lat: 33.4998, lng: 126.8918, busy: -0.3, ko: '지미봉 입구 주차 공간', en: 'Jimibong trailhead parking', zh: '地尾峰入口停车处', ja: '地尾峰登山口の駐車スペース', vi: 'Chỗ đỗ xe lối lên Jimibong' },
   ],
+  // 자전거 대여소 (예시) — 지도 레이어 '자전거 대여', 체험·맛집 > 편의시설, 자전거 코스 화면에 함께 나옴
+  // · hours: [여는 시각, 닫는 시각] · closed: 쉬는 요일 · ebike: 전기자전거 있음 · oneway: 다른 대여소에 반납 가능
+  // ⚠️ 가게 이름·위치·시간·요금은 모두 예시입니다. 실제 운영 중인 대여소로 바꾸세요.
+  bikes: [
+    { id: 'bike-gimnyeong', lat: 33.5570, lng: 126.7615, hours: ['09:00', '18:00'], closed: [], ebike: true, oneway: true,
+      ko: { name: '김녕 해변 자전거 대여', note: '일반 · 전기자전거 · 헬멧 무료' }, en: { name: 'Gimnyeong Beach Bike Rental', note: 'Regular and e-bikes · free helmet' },
+      zh: { name: '金宁海边自行车租赁', note: '普通车 · 电动车 · 头盔免费' }, ja: { name: '金寧ビーチ レンタサイクル', note: '普通 · 電動アシスト · ヘルメット無料' }, vi: { name: 'Thuê xe đạp bãi biển Gimnyeong', note: 'Xe thường · xe điện · mũ bảo hiểm miễn phí' } },
+    { id: 'bike-woljeong', lat: 33.5560, lng: 126.7945, hours: ['09:00', '19:00'], closed: [], ebike: true, oneway: true,
+      ko: { name: '월정리 바다 자전거', note: '일반 · 전기자전거 · 2인용 자전거' }, en: { name: 'Woljeong-ri Seaside Bikes', note: 'Regular, e-bikes and tandems' },
+      zh: { name: '月汀里海边自行车', note: '普通车 · 电动车 · 双人自行车' }, ja: { name: '月汀里 海のレンタサイクル', note: '普通 · 電動アシスト · 2人乗り' }, vi: { name: 'Xe đạp biển Woljeong-ri', note: 'Xe thường · xe điện · xe đôi' } },
+    { id: 'bike-sehwa', lat: 33.5250, lng: 126.8575, hours: ['09:00', '18:00'], closed: [2], ebike: false, oneway: true,
+      ko: { name: '세화 해안로 자전거', note: '일반 자전거 · 아이 자전거 · 화요일 휴무' }, en: { name: 'Sehwa Coastal Road Bikes', note: 'Regular and kids’ bikes · closed Tuesdays' },
+      zh: { name: '细花海岸路自行车', note: '普通车 · 儿童车 · 周二休息' }, ja: { name: '細花 海岸路サイクル', note: '普通 · 子ども用 · 火曜定休' }, vi: { name: 'Xe đạp đường biển Sehwa', note: 'Xe thường · xe trẻ em · nghỉ thứ Ba' } },
+    { id: 'bike-jongdal', lat: 33.4965, lng: 126.9075, hours: ['09:00', '17:30'], closed: [], ebike: true, oneway: true,
+      ko: { name: '종달리 자전거 반납소', note: '전기자전거 · 편도 반납 받는 곳' }, en: { name: 'Jongdal-ri Bike Return Point', note: 'E-bikes · one-way returns accepted' },
+      zh: { name: '终达里自行车还车点', note: '电动车 · 可异地还车' }, ja: { name: '終達里 自転車返却所', note: '電動アシスト · 乗り捨て返却OK' }, vi: { name: 'Điểm trả xe Jongdal-ri', note: 'Xe điện · nhận trả xe một chiều' } },
+  ],
   // 무장애 길: 턱·계단이 적은 길 (예시)
   paths: [
     { id: 'bf-sehwa', ko: '세화해변 ~ 해녀박물관 해안길', en: 'Sehwa Beach – Haenyeo Museum shore path', zh: '细花海边～海女博物馆海岸路', ja: '細花ビーチ〜海女博物館の海岸道', vi: 'Đường biển Sehwa – Bảo tàng Hải nữ',
@@ -339,12 +358,6 @@ window.LOCAL = {
       zh: { name: '金宁海上桨板', desc: '在清澈的浅海上跟着教练玩桨板' },
       ja: { name: '金寧の海でパドルボード', desc: '浅く澄んだ金寧の海でインストラクターと楽しむSUP' },
       vi: { name: 'Chèo ván đứng ở Gimnyeong', desc: 'Chèo ván đứng cùng huấn luyện viên trên biển Gimnyeong nông và trong' } },
-    { id: 'exp-bike', emoji: '🚲', lat: 33.5560, lng: 126.7945, duration: 120, slots: ['09:00', '13:00'], booking: 'walkin', closed: [],
-      ko: { name: '해안로 자전거 빌리기', desc: '월정리에서 빌려 세화까지 바닷바람 맞으며 달리기' },
-      en: { name: 'Coastal-road bike rental', desc: 'Rent in Woljeong-ri and ride the sea breeze to Sehwa' },
-      zh: { name: '海岸路自行车租赁', desc: '在月汀里租车，吹着海风骑到细花' },
-      ja: { name: '海岸路レンタサイクル', desc: '月汀里で借りて、海風を受けながら細花まで' },
-      vi: { name: 'Thuê xe đạp đường ven biển', desc: 'Thuê ở Woljeong-ri, đạp xe đón gió biển tới Sehwa' } },
   ],
   food: [
     { id: 'food-jeonbok', type: 'food', emoji: '🐚', lat: 33.5260, lng: 126.8590, hours: ['09:00', '19:00'], closed: [],
