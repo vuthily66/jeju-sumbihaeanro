@@ -781,9 +781,9 @@
       screen.appendChild(box);
       setTimeout(() => box.remove(), 3600);
     }
-    // 앱을 처음 열 때 맨 앞 화면으로 나온 퍼즐이면(intro) 끝난 뒤 스플래시 → 로그인으로, 홈에서 다시 하기면 홈으로
+    // 스플래시 다음에 나온 퍼즐이면(intro) 끝난 뒤 로그인으로, 홈에서 다시 하기·홈으로 바로 들어온 경우면 홈으로
     let intro = false;
-    const after = () => { const to = intro ? 'splash' : 'home'; intro = false; return to; };
+    const after = () => { const to = intro ? 'login' : 'home'; intro = false; return to; };
     // 로그인 다음 갈 곳: 퍼즐을 맞췄거나 건너뛴 적이 있으면 바로 홈
     const next = () => (state() ? 'home' : 'puzzle');
     function skip() { remember('skipped'); navigate(after()); }
@@ -1273,7 +1273,8 @@
           <span class="screen-label">01 SPLASH</span>
         </div>`,
       enter: () => {
-        if (autoAdvance) splashTimer = setTimeout(() => navigate('login'), 3000);
+        // 처음 온 사람(퍼즐을 맞추지도 건너뛰지도 않음)은 스플래시 → 지도 퍼즐 → 로그인, 아니면 바로 로그인
+        if (autoAdvance) splashTimer = setTimeout(() => { if (Puzzle.next() === 'puzzle') { Puzzle.asIntro(); navigate('puzzle'); } else navigate('login'); }, 3000);
       },
     },
 
@@ -4813,8 +4814,8 @@
   });
 
   StampTour.resume(); // 스탬프 투어를 켜 둔 채 앱을 닫았으면 이어서 위치 확인
-  // 지도 퍼즐이 앱의 맨 앞 화면: 처음 온 사람(퍼즐을 맞추지도 건너뛰지도 않음)은 스플래시·홈 대신 퍼즐부터
-  if (Puzzle.next() === 'puzzle' && (currentId() === 'splash' || (!inPreview && currentId() === 'home'))) { Puzzle.asIntro(); history.replaceState(null, '', '#/puzzle'); }
+  // 홈 주소로 바로 들어온 처음 온 사람은 퍼즐부터 (스플래시로 들어오면 스플래시 → 퍼즐 → 로그인)
+  if (!inPreview && Puzzle.next() === 'puzzle' && currentId() === 'home') history.replaceState(null, '', '#/puzzle');
   render();
   if (inPreview) parent.postMessage({ type: 'ready' }, location.origin);
 })();
