@@ -1152,7 +1152,7 @@
     el.querySelector('.dir-close').focus();
     Narrator.say(el._speech); // "흑돼지 구이집까지 남쪽으로 약 320미터, 걸어서 약 6분이에요"
   }
-  const isSample = (place) => ['toilet', 'parking', 'access', 'bike', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
+  const isSample = (place) => ['toilet', 'parking', 'access', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
 
   // ── 홈: 한눈에 보는 마을 그림 지도 (움직이지 않는 미리보기, 누르면 지도 탭으로) ──
   // 홈은 위성/그림 설정과 상관없이 항상 그림 지도
@@ -1492,7 +1492,7 @@
               <button class="lc-card bk-shop" data-action="place" data-kind="bike" data-id="${b.id}">
                 <span class="lc-emoji" aria-hidden="true">🚲</span>
                 <span class="lc-main">
-                  <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${b.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${b.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg sample">${esc(t('lc.sample'))}</span></span>
+                  <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${b.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${b.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg kind">${esc(t('bk.checked'))}</span></span>
                   <strong>${esc(ptext(b).name)}</strong>
                   <span class="lc-meta">${esc(ptext(b).note)} · 🕐 ${b.hours.join('–')}${near ? ` · ${esc(t('bk.near', { name: shortName(near.s), d: fmtM(near.d) }))}` : ''}</span>
                 </span>
@@ -3715,7 +3715,7 @@
         + sec(t('bk.title'), FAC.bikes.map((it) => { const o = openState(it); return card('bike', it, `
           <span class="lc-emoji" aria-hidden="true">🚲</span>
           <span class="lc-main">
-            <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${it.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${it.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg sample">${esc(t('lc.sample'))}</span></span>
+            <span class="lc-badges"><span class="bdg op-${o.k}">${esc(o.label)}</span>${it.ebike ? `<span class="bdg ok">⚡ ${esc(t('bk.ebike'))}</span>` : ''}${it.oneway ? `<span class="bdg kind">${esc(t('bk.oneway'))}</span>` : ''}<span class="bdg kind">${esc(t('bk.checked'))}</span></span>
             <strong>${esc(ptext(it).name)}</strong>
             <span class="lc-desc">${esc(ptext(it).note)}</span>
             <span class="lc-meta">${esc(walkFrom(it))} · 🕐 ${it.hours.join('–')}</span>

@@ -314,22 +314,29 @@ window.FACILITIES = {
     { id: 'p-museum', lat: 33.5236, lng: 126.8622, busy: 0.1, ko: '해녀박물관 주차장', en: 'Haenyeo Museum parking', zh: '海女博物馆停车场', ja: '海女博物館の駐車場', vi: 'Bãi đỗ xe Bảo tàng Hải nữ' },
     { id: 'p-jimi', lat: 33.4998, lng: 126.8918, busy: -0.3, ko: '지미봉 입구 주차 공간', en: 'Jimibong trailhead parking', zh: '地尾峰入口停车处', ja: '地尾峰登山口の駐車スペース', vi: 'Chỗ đỗ xe lối lên Jimibong' },
   ],
-  // 자전거 대여소 (예시) — 지도 레이어 '자전거 대여', 체험·맛집 > 편의시설, 자전거 코스 화면에 함께 나옴
-  // · hours: [여는 시각, 닫는 시각] · closed: 쉬는 요일 · ebike: 전기자전거 있음 · oneway: 다른 대여소에 반납 가능
-  // ⚠️ 가게 이름·위치·시간·요금은 모두 예시입니다. 실제 운영 중인 대여소로 바꾸세요.
+  // 자전거 대여소 (실제 가게) — 지도 레이어 '자전거 대여소', 체험·맛집 > 편의시설, 자전거 코스 화면에 함께 나옴
+  // · 2026년 12월 인터넷 자료로 찾은 곳입니다. 영업 여부·시간·요금은 바뀔 수 있으니 운영 전 전화로 확인하세요.
+  // · hours: [여는 시각, 닫는 시각] · closed: 쉬는 요일 · ebike: 전기자전거 있음 · phone: 전화 · addr: 도로명 주소 · src: 정보 출처
+  // · lat/lng: 가게 소개 페이지의 지도 위치
+  // · 세화·하도·종달 쪽 대여점은 찾지 못했습니다. 국토부 자전거행복나눔(bike.go.kr)의 해맞이해안로 안내에 '세화삼천리자전거 ☏064-783-2253'이
+  //   있지만 주소가 없어 지도에 넣지 않았습니다 (INFO 에 전화만 안내).
   bikes: [
-    { id: 'bike-gimnyeong', lat: 33.5570, lng: 126.7615, hours: ['09:00', '18:00'], closed: [], ebike: true, oneway: true,
-      ko: { name: '김녕 해변 자전거 대여', note: '일반 · 전기자전거 · 헬멧 무료' }, en: { name: 'Gimnyeong Beach Bike Rental', note: 'Regular and e-bikes · free helmet' },
-      zh: { name: '金宁海边自行车租赁', note: '普通车 · 电动车 · 头盔免费' }, ja: { name: '金寧ビーチ レンタサイクル', note: '普通 · 電動アシスト · ヘルメット無料' }, vi: { name: 'Thuê xe đạp bãi biển Gimnyeong', note: 'Xe thường · xe điện · mũ bảo hiểm miễn phí' } },
-    { id: 'bike-woljeong', lat: 33.5560, lng: 126.7945, hours: ['09:00', '19:00'], closed: [], ebike: true, oneway: true,
-      ko: { name: '월정리 바다 자전거', note: '일반 · 전기자전거 · 2인용 자전거' }, en: { name: 'Woljeong-ri Seaside Bikes', note: 'Regular, e-bikes and tandems' },
-      zh: { name: '月汀里海边自行车', note: '普通车 · 电动车 · 双人自行车' }, ja: { name: '月汀里 海のレンタサイクル', note: '普通 · 電動アシスト · 2人乗り' }, vi: { name: 'Xe đạp biển Woljeong-ri', note: 'Xe thường · xe điện · xe đôi' } },
-    { id: 'bike-sehwa', lat: 33.5250, lng: 126.8575, hours: ['09:00', '18:00'], closed: [2], ebike: false, oneway: true,
-      ko: { name: '세화 해안로 자전거', note: '일반 자전거 · 아이 자전거 · 화요일 휴무' }, en: { name: 'Sehwa Coastal Road Bikes', note: 'Regular and kids’ bikes · closed Tuesdays' },
-      zh: { name: '细花海岸路自行车', note: '普通车 · 儿童车 · 周二休息' }, ja: { name: '細花 海岸路サイクル', note: '普通 · 子ども用 · 火曜定休' }, vi: { name: 'Xe đạp đường biển Sehwa', note: 'Xe thường · xe trẻ em · nghỉ thứ Ba' } },
-    { id: 'bike-jongdal', lat: 33.4965, lng: 126.9075, hours: ['09:00', '17:30'], closed: [], ebike: true, oneway: true,
-      ko: { name: '종달리 자전거 반납소', note: '전기자전거 · 편도 반납 받는 곳' }, en: { name: 'Jongdal-ri Bike Return Point', note: 'E-bikes · one-way returns accepted' },
-      zh: { name: '终达里自行车还车点', note: '电动车 · 可异地还车' }, ja: { name: '終達里 自転車返却所', note: '電動アシスト · 乗り捨て返却OK' }, vi: { name: 'Điểm trả xe Jongdal-ri', note: 'Xe điện · nhận trả xe một chiều' } },
+    { id: 'bike-gimnyeong', lat: 33.5577, lng: 126.7553, hours: ['09:00', '18:00'], closed: [], ebike: true,
+      phone: '010-6833-3696', addr: '제주시 구좌읍 김녕로21길 13',
+      src: 'waug.com/ko/activities/113492 · kkday · creatrip (주소가 21길 13 / 23 으로, 시간이 09~18시 / 08~21시로 출처마다 다름)',
+      ko: { name: '김녕왕발통', note: '전기자전거 · 전동킥보드 · 전동바이크 · ☎ 010-6833-3696 · 시간은 출처마다 달라 전화 확인' },
+      en: { name: 'Gimnyeong Wangbaltong', note: 'E-bikes · e-scooters · electric bikes · ☎ 010-6833-3696 · hours vary by source, call first' },
+      zh: { name: '金宁王发桶（Wangbaltong）', note: '电动自行车 · 电动滑板车 · 电动车 · ☎ 010-6833-3696 · 营业时间各处说法不一，请先致电' },
+      ja: { name: '金寧ワンバルトン', note: '電動アシスト自転車 · 電動キックボード · 電動バイク · ☎ 010-6833-3696 · 営業時間は情報により異なるので要電話確認' },
+      vi: { name: 'Gimnyeong Wangbaltong', note: 'Xe đạp điện · xe scooter điện · xe máy điện · ☎ 010-6833-3696 · giờ mở cửa mỗi nguồn ghi khác, nên gọi trước' } },
+    { id: 'bike-woljeong', lat: 33.5522, lng: 126.7911, hours: ['10:00', '19:00'], closed: [], ebike: false,
+      phone: '0507-1366-5083', addr: '제주시 구좌읍 월정1길 3',
+      src: '야놀자(구 트리플) 쓩쓩 렌탈 숍 월정리 점',
+      ko: { name: '쓩쓩 렌탈 숍 월정리점', note: '자전거 · 킥보드 · ☎ 0507-1366-5083' },
+      en: { name: 'Ssyungssyung Rental Shop, Woljeong-ri', note: 'Bikes · kick scooters · ☎ 0507-1366-5083' },
+      zh: { name: 'Ssyungssyung租赁店 月汀里店', note: '自行车 · 滑板车 · ☎ 0507-1366-5083' },
+      ja: { name: 'シュンシュン・レンタルショップ 月汀里店', note: '自転車 · キックボード · ☎ 0507-1366-5083' },
+      vi: { name: 'Cửa hàng thuê xe Ssyungssyung – Woljeong-ri', note: 'Xe đạp · xe scooter · ☎ 0507-1366-5083' } },
   ],
   // 무장애 길: 턱·계단이 적은 길 (예시)
   paths: [
@@ -573,6 +580,7 @@ window.INFO = [
   { title: '숨비해안로', body: '김녕해수욕장 ~ 종달 두문포 교차로, 약 24.77km. 2025년 11월 국토교통부 \'대한민국 관광도로\'로 지정되었습니다. 전체는 차(약 1시간, 들르는 시간 빼고)나 자전거로, 마음에 드는 구간은 걸어서 둘러보세요.' },
   { title: '해녀박물관', body: '관람 09:00~18:00 (매표 17:00까지). 매주 월요일·1월 1일·설날·추석 휴관. 어른 1,100원, 청소년 500원 (도외 개인 기준), 12세 이하·65세 이상 무료. 문의 064-782-9898.' },
   { title: '세화오일장 · 만장굴', body: '세화민속오일시장은 날짜 끝자리가 5·0인 날 오전에 열립니다. 만장굴은 운영 시간·휴관일·관람료가 바뀔 수 있으니 제주 세계유산본부 누리집에서 확인하세요.' },
+  { title: '자전거 빌리기', body: '김녕왕발통(김녕, ☎ 010-6833-3696)과 쓩쓩 렌탈 숍 월정리점(월정, ☎ 0507-1366-5083)이 해안로 서쪽에 있습니다. 국토부 자전거행복나눔에는 세화삼천리자전거(☎ 064-783-2253)도 안내되어 있습니다. 세화·종달 쪽에는 반납할 곳이 없을 수 있으니 빌린 곳으로 돌아오는 계획을 세우세요. 영업 시간은 바뀔 수 있으니 미리 전화하세요.' },
   { title: '안전하게 달리기', body: '해안로는 차와 자전거, 걷는 사람이 함께 쓰는 길입니다. 갓길에 함부로 세우지 말고 주차장을 이용하세요. 바람이 센 날은 자전거가 밀릴 수 있습니다.' },
   { title: '해녀 예절', body: '불턱과 탈의장은 지금도 해녀들의 일터입니다. 물질을 방해하지 말고, 해녀분을 찍을 때는 꼭 먼저 허락을 구하세요. 해산물 채취는 마을 어촌계 허가 없이 할 수 없습니다.' },
 ];
