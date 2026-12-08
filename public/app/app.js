@@ -526,6 +526,7 @@
     local: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/><path d="M8 20h8"/></svg>',
     walkman: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l2-4 3 1 2 3h2M11 8l-3 5"/></svg>',
     stamps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9.5 3.5h5l-.8 6.5h-3.4z"/><path d="M5 14c0-2.2 1.8-4 4-4h6c2.2 0 4 1.8 4 4v1.5H5z"/><path d="M5 19h14" stroke-linecap="round"/></svg>',
+    badang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="4.6" r="2.3"/><path d="M5 8.5h14l-2 9a3 3 0 0 1-3 2.3h-4a3 3 0 0 1-3-2.3z"/><path d="M7.2 12.5h9.6M9 8.5l2 11M15 8.5l-2 11" stroke-width="1.2"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v2.5L17 18h-4"/></svg>',
     camera: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.6"/></svg>',
     flip: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><path d="M9 13.5a3 3 0 0 1 5.3-1.9M15 13.5a3 3 0 0 1-5.3 1.9"/><path d="M14.6 10.2v1.6H13M9.4 16.8v-1.6H11"/></svg>',
@@ -1220,7 +1221,7 @@
               </ul>
             </section>
           </div>
-          ${tabbar('')}
+          ${tabbar('badang')}
           <span class="screen-label" style="bottom:calc(var(--safe-bottom) + var(--tabbar-h) + 14px)">BADANG</span>
         </div>`;
     }
@@ -1335,7 +1336,13 @@
               </div>
             </section>
 
-            <section>${Plog.homeCard()}</section>
+            <section class="play-row">${Plog.homeCard()}
+              <button class="pz-home" data-go="puzzle">
+                <span class="pz-home-ico" aria-hidden="true">🧩</span>
+                <span class="pz-home-txt"><strong>${esc(t('pz.title'))}</strong><span>${esc(t('pz.homeSub'))}</span></span>
+                <span class="go" aria-hidden="true">${ICON.chev}</span>
+              </button>
+            </section>
 
             <section>
               <div class="section-head"><h3>${esc(t('home.villageMap'))}</h3><button class="link-btn" data-go="map">${esc(t('home.openMap'))}</button></div>
@@ -2413,7 +2420,7 @@
   // ── 하단 탭 ───────────────────────────────
   function tabbar(current) {
     return `<nav class="tabbar" aria-label="${esc(t('tab.aria'))}">
-      ${['home', 'map', 'course', 'stamps', 'local', 'talk'].map((id) => `
+      ${['home', 'map', 'course', 'badang', 'stamps', 'local', 'talk'].map((id) => `
         <button class="tab" data-tab="${id}" ${id === current ? 'aria-current="page"' : ''}>${ICON[id]}<span>${esc(t('tab.' + id))}</span></button>`).join('')}
     </nav>`;
   }
@@ -2547,7 +2554,7 @@
     }
     else if (d.spot) selectSpot(d.spot === mapSelected ? null : d.spot);
     else if (d.tab) {
-      if (['home', 'map', 'course', 'stamps', 'local', 'talk'].includes(d.tab)) navigate(d.tab);
+      if (['home', 'map', 'course', 'badang', 'stamps', 'local', 'talk'].includes(d.tab)) navigate(d.tab);
       else toast(t('toast.soon'));
     }
     else if (d.action === 'arrive') {
@@ -4803,6 +4810,8 @@
   });
 
   StampTour.resume(); // 스탬프 투어를 켜 둔 채 앱을 닫았으면 이어서 위치 확인
+  // 처음 온 사람(퍼즐을 맞추지도 건너뛰지도 않음)이 홈으로 바로 들어오면 퍼즐부터 보여 줌
+  if (!inPreview && currentId() === 'home' && Puzzle.next() === 'puzzle') history.replaceState(null, '', '#/puzzle');
   render();
   if (inPreview) parent.postMessage({ type: 'ready' }, location.origin);
 })();

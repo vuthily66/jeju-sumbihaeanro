@@ -939,7 +939,7 @@ body[data-screen='spot'] .player { bottom: calc(var(--safe-bottom) + 16px); }
 /* 하단 탭 — 떠 있는 알약 형태 */
 .tabbar {
   position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 10px); z-index: 10;
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-template-columns: repeat(7, 1fr);
   height: var(--tabbar-h); padding: 6px;
   background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 30px rgba(40, 20, 80, 0.12);
@@ -2155,3 +2155,13 @@ body.chat-open .chat-fab { display: none !important; }
 .bd-burst i { position: absolute; width: 9px; height: 9px; border-radius: 2px; background: hsl(calc(var(--i) * 26deg + 150deg) 80% 60%); --a: calc(var(--i) * 25.7deg); animation: bd-confetti 1.3s ease-out both; animation-delay: calc(var(--i) * 0.02s); }
 @keyframes bd-confetti { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-170px) rotate(220deg) scale(0.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bd-wave, .bd-junk, .bd-fish, .bd-twinkle, .bd-item.drop, .bd-burst i, .bd-bubble.pop { animation: none !important; } }
+
+/* 홈: 바당 지킴이 + 지도 퍼즐 카드 묶음 */
+.play-row { display: flex; flex-direction: column; gap: 10px; }
+.pz-home { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 12px 14px; border: 1px solid #e3d8fb; border-radius: var(--r-lg); cursor: pointer; text-align: left; background: var(--grad-soft); box-shadow: var(--shadow-1); }
+.pz-home-ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: #fff; font-size: 24px; }
+.pz-home-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pz-home-txt strong { font-size: 15px; font-weight: 800; }
+.pz-home-txt span { font-size: 12.5px; color: var(--text-2); }
+.pz-home .go { color: var(--accent); }
+.tabbar .tab span { letter-spacing: -0.03em; }
