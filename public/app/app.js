@@ -791,8 +791,460 @@
   })();
 
   // ── 화면 정의 ─────────────────────────────
+  // ── 바당 지킴이 (망사리 플로깅) ─────────────
+  // · 플로깅 = 걸으며 쓰레기 줍기. '시작' 하면 시간·걸음·거리를 재고, 주울 때마다 사진+종류로 인증 → 해녀 그물망(망사리)에 담김
+  // · 1번 인증할 때마다 기존 포인트(Points)에 +100P (키 'plog:<세션>:<번호>' 라 한 번씩만)
+  // · 저장(localStorage 'plog'): { total: 모두 주운 개수, byType, sessions, cur: 진행 중인 플로깅, last: 지난 인증서 }
+  //   진행 중 기록은 새로 고침해도 이어짐. 인증샷은 작은 썸네일로만, 그 플로깅이 끝나면 지움
+  // · 거리: GPS(정확도 40m 이내, 5~200m 이동만 더함). 걸음: 휴대폰 흔들림(devicemotion), 없으면 거리 ÷ 0.7m
+  //   둘 다 없으면 걷는 속도(분당 67m)로 어림잡고 '어림값' 이라고 알려 줌
+  const Plog = (() => {
+    const KEY = 'plog', GOAL = 40, PTS = 100, STRIDE = 0.7;
+    const TYPES = ['plastic', 'gear', 'can', 'glass'];
+    const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v.total === 'number') return v; } catch (e) {} return { total: 0, byType: {}, sessions: 0, cur: null, last: null }; };
+    let st = load();
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(st)); }
+      catch (e) { if (st.cur) { st.cur.items.forEach((it) => { it.ph = ''; }); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e2) {} } } // 저장 공간이 모자라면 썸네일부터 버림
+    };
+    const cur = () => st.cur;
+    const pct = () => Math.round(Math.min(1, st.total / GOAL) * 100);
+    const level = () => { const p = pct(); return p >= 100 ? 3 : p >= 60 ? 2 : p >= 25 ? 1 : 0; };
+
+    // ── 그림 (모두 SVG, 바깥 이미지 없음) ──
+    const ICONS = {
+      plastic: `<path d="M16 3h8v5h-8z" fill="#1f7fd6"/><path d="M15 8h10l2 5v21a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V13z" fill="#bfe8fb" stroke="#4aa8d8" stroke-width="1.5"/><path d="M13.5 18h13v7h-13z" fill="#38b0e0"/><path d="M17 12v20" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`,
+      gear: `<rect x="5" y="12" width="30" height="20" rx="4" fill="#f7f7f2" stroke="#c9c6b8" stroke-width="1.5"/><g fill="#e2dfd2"><circle cx="11" cy="18" r="1.6"/><circle cx="19" cy="25" r="1.6"/><circle cx="27" cy="17" r="1.6"/><circle cx="29" cy="27" r="1.6"/></g><path d="M3 9c6 2 8 9 15 9s10 8 19 6" fill="none" stroke="#2e9b6b" stroke-width="2.4" stroke-linecap="round"/><path d="M6 33c5-4 10 1 15-3" fill="none" stroke="#2e9b6b" stroke-width="2" stroke-linecap="round"/>`,
+      can: `<g transform="rotate(-12 20 20)"><rect x="11" y="7" width="18" height="27" rx="3" fill="#e5484d"/><ellipse cx="20" cy="7.5" rx="9" ry="2.6" fill="#d9d9de" stroke="#a7a7b0"/><rect x="11" y="15" width="18" height="9" fill="#fff" opacity=".85"/><path d="M15 17q5 6 10 0" fill="none" stroke="#e5484d" stroke-width="1.6"/><path d="M13.5 10v21" stroke="#fff" stroke-width="1.6" opacity=".5"/></g>`,
+      glass: `<path d="M9 22 15 9l13-1 7 12-6 12-15 2z" fill="#5fd3b8" stroke="#2aa58a" stroke-width="1.5" stroke-linejoin="round" opacity=".92"/><path d="M15 9l5 10 8-11M20 19l-11 3M20 19l9 13M20 19l-6 15" stroke="#fff" stroke-width=".9" opacity=".45"/><path d="M13 14l3-3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M31 5l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffd84d"/>`,
+    };
+    const icon = (type, size = 40) => `<svg ${SVGNS} viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${ICONS[type] || ''}</svg>`;
+
+    // 망사리: 위에 테왁(주황 부표), 테두리 고리, 아래로 늘어진 그물. 담긴 것은 그물 안 자리(SLOTS)에 차곡차곡
+    const SLOTS = [[100, 186], [70, 180], [130, 180], [85, 160], [115, 160], [55, 156], [145, 156], [100, 140], [70, 136], [130, 136], [48, 130], [152, 130], [88, 116], [112, 116], [62, 110], [138, 110], [100, 96], [76, 92], [124, 92]];
+    function netSvg(items, dropLast = false) {
+      const shown = items.slice(-SLOTS.length);
+      const extra = items.length - shown.length;
+      return `<svg class="bd-net-svg" ${SVGNS} viewBox="0 0 200 220" role="img" aria-label="${esc(t('bd.net'))} · ${esc(t('bd.unit.items', { n: items.length }))}">
+        <defs>
+          <pattern id="bdMesh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H14M0 0V14" stroke="#1f6f78" stroke-width="1.6" fill="none" opacity=".75"/></pattern>
+          <clipPath id="bdBag"><path d="M34 74C26 130 52 206 100 210C148 206 174 130 166 74Z"/></clipPath>
+          <radialGradient id="bdTewak" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb36b"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#d9520a"/></radialGradient>
+        </defs>
+        <path d="M34 74C26 130 52 206 100 210C148 206 174 130 166 74Z" fill="rgba(120,220,210,.16)"/>
+        <g clip-path="url(#bdBag)">
+          ${shown.map((it, i) => {
+            const [x, y] = SLOTS[i], r = ((i * 47) % 50) - 25;
+            const last = dropLast && i === shown.length - 1;
+            return `<g transform="translate(${x - 22} ${y - 24}) rotate(${r} 22 22)"><g class="bd-item${last ? ' drop' : ''}">${`<svg x="0" y="0" width="44" height="44" viewBox="0 0 40 40">${ICONS[it.t] || ''}</svg>`}</g></g>`;
+          }).join('')}
+        </g>
+        <path d="M34 74C26 130 52 206 100 210C148 206 174 130 166 74Z" fill="url(#bdMesh)" stroke="#1f6f78" stroke-width="2.2"/>
+        <ellipse cx="100" cy="74" rx="67" ry="13" fill="none" stroke="#8a5a2b" stroke-width="6"/>
+        <ellipse cx="100" cy="74" rx="67" ry="13" fill="none" stroke="#c48a4a" stroke-width="2.4" stroke-dasharray="6 5"/>
+        <path d="M60 64Q78 34 100 38" fill="none" stroke="#8a5a2b" stroke-width="3"/>
+        <circle cx="104" cy="34" r="24" fill="url(#bdTewak)" stroke="#b9470b" stroke-width="2"/>
+        <path d="M82 30q22 8 44 0" fill="none" stroke="#b9470b" stroke-width="1.6" opacity=".6"/>
+        <ellipse cx="96" cy="24" rx="7" ry="4" fill="#fff" opacity=".55"/>
+        ${extra > 0 ? `<g><rect x="138" y="184" width="50" height="22" rx="11" fill="#1f6f78"/><text x="163" y="199" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">+${extra}</text></g>` : ''}
+      </svg>`;
+    }
+
+    // 청정 게이지 바다: 쓰레기를 많이 주울수록 탁한 막이 걷히고, 떠 있는 쓰레기가 사라지고, 물고기가 나타남
+    function seaSvg() {
+      const c = Math.min(1, st.total / GOAL), murk = (1 - c) * 0.5, junk = Math.round((1 - c) * 6);
+      const JUNK = [[40, 70, 'plastic'], [120, 88, 'can'], [210, 66, 'gear'], [270, 92, 'plastic'], [170, 100, 'can'], [80, 98, 'gear']];
+      return `<svg class="bd-sea" ${SVGNS} viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="bdSeaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3d2"/><stop offset=".55" stop-color="#1fb5a5"/><stop offset="1" stop-color="#0b7d86"/></linearGradient></defs>
+        <rect width="320" height="130" fill="url(#bdSeaG)"/>
+        <path d="M0 22q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V0H0z" fill="#dff7f3"/>
+        <path class="bd-wave" d="M-40 30q20-7 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+        ${c > 0.45 ? [[60, 104, 1], [230, 112, -1], [150, 118, 1]].slice(0, c >= 1 ? 3 : c > 0.7 ? 2 : 1).map(([x, y, d], i) => `<g class="bd-fish f${i}" transform="translate(${x} ${y}) scale(${d} 1)"><path d="M0 0q8-7 16 0q-8 7-16 0zM16 0l6-5v10z" fill="${['#ffd84d', '#ff9fb2', '#fff'][i]}"/><circle cx="4" cy="-1" r="1.2" fill="#123"/></g>`).join('') : ''}
+        <rect width="320" height="130" fill="#6b5a3a" opacity="${murk.toFixed(2)}"/>
+        ${JUNK.slice(0, junk).map(([x, y, tp], i) => `<g class="bd-junk" style="--i:${i}" transform="translate(${x} ${y})"><svg x="-11" y="-11" width="22" height="22" viewBox="0 0 40 40">${ICONS[tp]}</svg></g>`).join('')}
+        ${c >= 1 ? '<g fill="#fff">' + [[40, 50], [140, 60], [250, 46], [300, 70]].map(([x, y], i) => `<path class="bd-twinkle" style="--i:${i}" d="M${x} ${y - 6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/>`).join('') + '</g>' : ''}
+      </svg>`;
+    }
+
+    // ── 시간 · 걸음 · 거리 ──
+    let geoWatch = null, tick = null, motionOn = false, lastPeak = 0, wasHigh = false;
+    const elapsed = (c = st.cur) => (c ? ((c.end || Date.now()) - c.start) : 0);
+    const fmtTime = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(x).padStart(2, '0')}`; };
+    function measures(c = st.cur) {
+      if (!c) return { dist: 0, steps: 0, src: 'est' };
+      if (c.steps > 0) return { dist: Math.max(c.dist, c.steps * STRIDE), steps: c.steps, src: 'motion' };
+      if (c.dist > 0) return { dist: c.dist, steps: Math.round(c.dist / STRIDE), src: 'gps' };
+      const d = (elapsed(c) / 60000) * 67;
+      return { dist: d, steps: Math.round(d / STRIDE), src: 'est' };
+    }
+    function onPos(p) {
+      const c = st.cur; if (!c) return;
+      const { latitude: lat, longitude: lng, accuracy } = p.coords;
+      if (accuracy > 40) return;
+      const here = { lat, lng };
+      if (c.lastPos) {
+        const d = meters(c.lastPos, here);
+        if (d < 5) return; // 제자리 흔들림
+        if (d <= 200) c.dist += d; // 너무 크게 튄 값은 버림
+      }
+      c.lastPos = here; save(); paint();
+    }
+    function onMotion(e) {
+      const a = e.accelerationIncludingGravity; if (!a || a.x == null || !st.cur) return;
+      const g = Math.hypot(a.x, a.y, a.z), now = Date.now();
+      // 걸음 하나 = 가속도가 11.5 를 넘었다가 내려옴 (0.3초 안에 두 번은 안 셈)
+      if (g > 11.5 && !wasHigh && now - lastPeak > 300) { wasHigh = true; lastPeak = now; st.cur.steps++; if (st.cur.steps % 10 === 0) save(); }
+      else if (g < 10.2) wasHigh = false;
+    }
+    function startSensors() {
+      if (!st.cur) return;
+      if (geoWatch == null && navigator.geolocation) {
+        try { geoWatch = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); } catch (e) {}
+      }
+      if (!motionOn && 'DeviceMotionEvent' in window) { addEventListener('devicemotion', onMotion); motionOn = true; }
+      if (!tick) tick = setInterval(paint, 1000);
+    }
+    function stopSensors() {
+      if (geoWatch != null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+      if (motionOn) { removeEventListener('devicemotion', onMotion); motionOn = false; }
+      clearInterval(tick); tick = null;
+    }
+    // 1초마다 글자만 바꿈 (화면 전체를 다시 그리지 않음)
+    function paint() {
+      if (!st.cur) return;
+      if (currentId() !== 'badang') return;
+      const m = measures(), set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+      set('bdTime', fmtTime(elapsed()));
+      set('bdSteps', m.steps.toLocaleString());
+      set('bdDist', fmtM(m.dist));
+      set('bdSrc', t(m.src === 'motion' ? 'bd.motion' : m.src === 'gps' ? 'bd.gps' : 'bd.est'));
+    }
+
+    // ── 동작 ──
+    async function begin() {
+      if (st.cur) return;
+      // iPhone 은 움직임 센서를 쓰려면 버튼을 누른 그 순간에 허락을 받아야 함
+      try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch (e) {}
+      st.cur = { id: Date.now().toString(36), start: Date.now(), end: null, dist: 0, steps: 0, items: [], pts: 0 };
+      save(); render(); startSensors();
+    }
+    function cancel() {
+      if (!st.cur || !confirm(t('bd.cancelQ'))) return;
+      st.cur = null; save(); stopSensors(); render();
+    }
+    function say(text, pose) {
+      const b = document.getElementById('bdBubble'); if (b) { b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      const f = document.getElementById('bdFace'); if (f && pose) f.innerHTML = guideSprite(pose);
+    }
+    function add(type, photo, fromEl) {
+      if (!st.cur) return;
+      const n = st.cur.items.length + 1;
+      st.cur.items.push({ t: type, at: Date.now(), ph: photo || '' });
+      st.total++; st.byType[type] = (st.byType[type] || 0) + 1;
+      if (Points.award(`plog:${st.cur.id}:${n}`, PTS, fromEl)) st.cur.pts += PTS;
+      save();
+      // 망사리 · 게이지 · 말풍선만 새로 그림
+      const net = document.getElementById('bdNet'); if (net) net.innerHTML = netSvg(st.cur.items, true);
+      refreshGauge(); refreshCounts();
+      const fin = document.querySelector('[data-action="bd-finish"]'); if (fin) fin.disabled = false;
+      const hint = document.getElementById('bdFinHint'); if (hint) hint.hidden = true; const emp = document.getElementById('bdEmpty'); if (emp) emp.remove();
+      say(t('bd.thanks'), 'welcome');
+      if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) {}
+    }
+    function refreshGauge() {
+      const g = document.getElementById('bdGauge'); if (!g) return;
+      g.querySelector('.bd-sea-wrap').innerHTML = seaSvg();
+      g.querySelector('.bd-g-fill').style.width = pct() + '%';
+      g.querySelector('.bd-g-pct').textContent = pct() + '%';
+      g.querySelector('.bd-g-lv').textContent = t('bd.lv.' + level());
+      g.querySelector('.bd-g-sub').textContent = t('bd.gaugeSub', { n: st.total, g: GOAL });
+      g.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', pct());
+    }
+    function counts() {
+      const c = {}; (st.cur ? st.cur.items : []).forEach((it) => { c[it.t] = (c[it.t] || 0) + 1; });
+      return TYPES.map((tp) => `<span class="bd-cnt t-${tp}${c[tp] ? '' : ' zero'}">${icon(tp, 20)}<b>${c[tp] || 0}</b><span class="sr-only">${esc(t('bd.t.' + tp))}</span></span>`).join('');
+    }
+    function refreshCounts() { const el = document.getElementById('bdCounts'); if (el) el.innerHTML = counts(); }
+
+    // ── 인증 창: 사진(카메라·갤러리) + 종류 4가지 ──
+    function openAdd(fromBtn) {
+      if (!st.cur) return;
+      document.querySelectorAll('.bd-modal').forEach((x) => x.remove());
+      let photo = '', type = '';
+      const el = document.createElement('div');
+      el.className = 'bd-modal';
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bdMTitle');
+      el.innerHTML = `
+        <div class="bd-card">
+          <button class="bd-x" data-m="close" aria-label="${esc(t('bd.m.close'))}">${ICON.close}</button>
+          <h3 id="bdMTitle">${icon('plastic', 26)}${esc(t('bd.m.title'))}</h3>
+          <label class="bd-photo">
+            <input type="file" accept="image/*" capture="environment" />
+            <span class="bd-ph-empty">${ICON.camera}<b>${esc(t('bd.m.photo'))}</b></span>
+            <img alt="" hidden />
+            <span class="bd-ph-change" hidden>${esc(t('bd.m.photoChange'))}</span>
+          </label>
+          <p class="bd-m-q">${esc(t('bd.m.type'))}</p>
+          <div class="bd-types" role="radiogroup" aria-label="${esc(t('bd.m.type'))}">
+            ${TYPES.map((tp) => `<button class="bd-type t-${tp}" role="radio" aria-checked="false" data-type="${tp}">${icon(tp, 34)}<span>${esc(t('bd.t.' + tp))}</span></button>`).join('')}
+          </div>
+          <button class="btn primary bd-ok" data-m="ok" disabled>${esc(t('bd.m.ok'))}</button>
+          <p class="bd-m-need">${esc(t('bd.m.need'))}</p>
+        </div>`;
+      document.body.appendChild(el);
+      const okBtn = el.querySelector('.bd-ok'), need = el.querySelector('.bd-m-need');
+      const ready = () => { const ok = !!(photo && type); okBtn.disabled = !ok; need.hidden = ok; };
+      const close = () => { el.remove(); document.removeEventListener('keydown', onKey); if (fromBtn) fromBtn.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      el.querySelector('input').addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        photo = await thumbOf(f);
+        const img = el.querySelector('img'); img.src = photo; img.hidden = !photo;
+        el.querySelector('.bd-ph-empty').hidden = !!photo; el.querySelector('.bd-ph-change').hidden = !photo;
+        el.querySelector('.bd-photo').classList.toggle('has', !!photo);
+        ready();
+      });
+      el.addEventListener('click', (e) => {
+        if (e.target === el) return close();
+        const b = e.target.closest('[data-m],[data-type]'); if (!b) return;
+        if (b.dataset.type) {
+          type = b.dataset.type;
+          el.querySelectorAll('.bd-type').forEach((x) => x.setAttribute('aria-checked', x === b));
+          ready();
+        } else if (b.dataset.m === 'close') close();
+        else if (b.dataset.m === 'ok' && photo && type) { close(); add(type, photo, fromBtn); }
+      });
+      setTimeout(() => el.querySelector('.bd-photo').focus && el.querySelector('input').focus(), 50);
+    }
+    // 사진을 작게 줄여서 저장 (긴 변 240px JPEG)
+    function thumbOf(file) {
+      return new Promise((res) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 240 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          try { res(c.toDataURL('image/jpeg', 0.7)); } catch (e) { res(''); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); res(''); };
+        img.src = url;
+      });
+    }
+
+    // ── 끝내기 → 인증서 ──
+    function finish() {
+      const c = st.cur; if (!c || !c.items.length) return;
+      c.end = Date.now();
+      const m = measures(c), byType = {};
+      c.items.forEach((it) => { byType[it.t] = (byType[it.t] || 0) + 1; });
+      st.last = { date: c.start, ms: c.end - c.start, steps: m.steps, dist: Math.round(m.dist), count: c.items.length, byType, pts: c.pts };
+      st.sessions++; st.cur = null; save(); stopSensors();
+      render(); openCert(st.last);
+    }
+    const dateText = (ts) => new Intl.DateTimeFormat(curLang().tts, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(ts));
+    // 인증서 = SVG 한 장 (화면에 그대로 보여 주고, 저장·공유 때는 이 SVG 를 PNG 로 바꿈)
+    function certSvg(r) {
+      const W = 600, H = 880, F = `font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Hiragino Sans', 'Microsoft YaHei', system-ui, sans-serif"`;
+      const wrap = (s, max) => { // 긴 글을 줄 나눔 (띄어쓰기 없는 언어는 글자 수로)
+        const words = /\s/.test(s) ? s.split(' ').map((w, i, a) => (i < a.length - 1 ? w + ' ' : w)) : [...s], lines = [''];
+        words.forEach((w) => { if ((lines[lines.length - 1] + w).length > max && lines[lines.length - 1]) lines.push(w.trimStart()); else lines[lines.length - 1] += w; });
+        return lines;
+      };
+      const cjk = ['ko', 'zh', 'ja'].includes(lang);
+      const title = wrap(t('bd.cert.title'), cjk ? 16 : 30), body = wrap(t('bd.cert.body'), cjk ? 24 : 44);
+      const stat = (x, y, label, value) => `<g transform="translate(${x} ${y})"><rect width="250" height="86" rx="20" fill="#fff" stroke="#bfeae2" stroke-width="2"/><text x="20" y="32" font-size="17" fill="#3f8f86" font-weight="700">${esc(label)}</text><text x="20" y="66" font-size="${String(value).length > 14 ? 21 : 27}" font-weight="900" fill="#0d4f55">${esc(value)}</text></g>`;
+      return `<svg ${SVGNS} viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${F}>
+        <defs>
+          <linearGradient id="cBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9fbf7"/><stop offset="1" stop-color="#d2f3ee"/></linearGradient>
+          <linearGradient id="cSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd8c6"/><stop offset="1" stop-color="#0b8c93"/></linearGradient>
+          <radialGradient id="cTewak" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb36b"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#d9520a"/></radialGradient>
+        </defs>
+        <rect width="${W}" height="${H}" rx="36" fill="url(#cBg)"/>
+        <rect x="16" y="16" width="${W - 32}" height="${H - 32}" rx="26" fill="none" stroke="#1fb5a5" stroke-width="3"/>
+        <rect x="26" y="26" width="${W - 52}" height="${H - 52}" rx="20" fill="none" stroke="#1fb5a5" stroke-width="1.2" stroke-dasharray="2 6"/>
+        <path d="M16 ${H - 104}q50-26 100 0t100 0 100 0 100 0 100 0 84 0V${H - 42}a26 26 0 0 1-26 26H42a26 26 0 0 1-26-26z" fill="url(#cSea)"/>
+        <path d="M16 ${H - 80}q50-20 100 0t100 0 100 0 100 0 100 0 84 0" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+        ${[[70, H - 50, '#ffd84d'], [500, H - 62, '#ff9fb2'], [250, H - 44, '#fff']].map(([x, y, col], i) => `<g transform="translate(${x} ${y}) scale(${i === 1 ? -1.6 : 1.6} 1.6)"><path d="M0 0q8-7 16 0q-8 7-16 0zM16 0l6-5v10z" fill="${col}"/><circle cx="4" cy="-1" r="1.2" fill="#123"/></g>`).join('')}
+        <g transform="translate(${W / 2} 150)">
+          <circle r="92" fill="#fff" stroke="#1fb5a5" stroke-width="5"/>
+          <circle r="80" fill="none" stroke="#ffb02e" stroke-width="3" stroke-dasharray="3 7"/>
+          ${Array.from({ length: 12 }, (_, i) => `<path d="M0 -104l7 14h-14z" fill="#ffb02e" transform="rotate(${i * 30})"/>`).join('')}
+          <circle r="62" fill="url(#cSea)"/>
+          <path d="M-62 4q15-9 31 0t31 0 31 0 31 0" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+          <g transform="translate(-34 -46) scale(.34)">
+            <path d="M34 74C26 130 52 206 100 210C148 206 174 130 166 74Z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="5"/>
+            <path d="M48 96L152 96M44 126L156 126M52 156L148 156M66 186L134 186M70 80L96 206M100 80L100 208M130 80L104 206" stroke="#fff" stroke-width="3.5" opacity=".85"/>
+            <ellipse cx="100" cy="74" rx="67" ry="13" fill="none" stroke="#8a5a2b" stroke-width="9"/>
+            <circle cx="104" cy="34" r="26" fill="url(#cTewak)" stroke="#fff" stroke-width="4"/>
+          </g>
+        </g>
+        <g transform="translate(${W / 2} 266)"><rect x="-120" y="-18" width="240" height="36" rx="18" fill="#0d6f73"/><text y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" letter-spacing="1">${esc(t('bd.cert.short'))}</text></g>
+        ${title.map((ln, i) => `<text x="${W / 2}" y="${326 + i * 36}" text-anchor="middle" font-size="${cjk ? 30 : 27}" font-weight="900" fill="#0d4f55">${esc(ln)}</text>`).join('')}
+        ${body.map((ln, i) => `<text x="${W / 2}" y="${330 + title.length * 36 + 8 + i * 26}" text-anchor="middle" font-size="18" fill="#3c6f6c">${esc(ln)}</text>`).join('')}
+        ${(() => { const y0 = 360 + title.length * 36 + body.length * 26; return [
+          stat(40, y0, t('bd.cert.date'), dateText(r.date)),
+          stat(310, y0, t('bd.cert.walk'), `${t('bd.unit.steps', { n: r.steps.toLocaleString() })} · ${fmtTime(r.ms)}`),
+          stat(40, y0 + 102, t('bd.cert.items'), t('bd.unit.items', { n: r.count })),
+          stat(310, y0 + 102, t('bd.cert.pts'), `+${r.pts.toLocaleString()}P`),
+          `<g transform="translate(40 ${y0 + 206})">${TYPES.filter((tp) => r.byType[tp]).map((tp, i) => `<g transform="translate(${i * 130} 0)"><rect width="118" height="50" rx="25" fill="#fff" opacity=".9"/><svg x="8" y="5" width="40" height="40" viewBox="0 0 40 40">${ICONS[tp]}</svg><text x="58" y="33" font-size="22" font-weight="900" fill="#0d4f55">×${r.byType[tp]}</text></g>`).join('')}</g>`,
+        ].join(''); })()}
+        <text x="${W - 50}" y="${H - 30}" text-anchor="end" font-size="17" font-weight="800" fill="#fff">— ${esc(t('bd.cert.sign'))} · ${esc(VILLAGE.name)}</text>
+      </svg>`;
+    }
+    function certPng(r) {
+      return new Promise((res, rej) => {
+        const svg = certSvg(r), img = new Image(), k = 2;
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 600 * k; c.height = 880 * k;
+          const g = c.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0, 600, 880);
+          c.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png');
+        };
+        img.onerror = rej;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    }
+    const fileName = (r) => `badang-jikimi-${new Date(r.date).toISOString().slice(0, 10)}.png`;
+    async function saveCert(r) {
+      try {
+        const b = await certPng(r), url = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = url; a.download = fileName(r); document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast(t('bd.cert.saved'));
+      } catch (e) { toast('⚠️'); }
+    }
+    async function shareCert(r) {
+      const text = t('bd.shareText', { n: r.count });
+      try {
+        const b = await certPng(r), file = new File([b], fileName(r), { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: t('bd.cert.title'), text }); return; }
+        if (navigator.share) { await navigator.share({ title: t('bd.cert.title'), text }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      saveCert(r); // 공유가 안 되는 기기면 이미지로 저장
+    }
+    function openCert(r) {
+      if (!r) return;
+      document.querySelectorAll('.bd-modal').forEach((x) => x.remove());
+      const el = document.createElement('div');
+      el.className = 'bd-modal cert';
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('bd.cert.title'));
+      el.innerHTML = `
+        <div class="bd-card bd-cert">
+          <button class="bd-x" data-m="close" aria-label="${esc(t('bd.cert.close'))}">${ICON.close}</button>
+          <div class="bd-cert-art">${certSvg(r)}</div>
+          <div class="bd-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+          <div class="bd-cert-btns">
+            <button class="btn" data-m="save">⬇️ ${esc(t('bd.cert.save'))}</button>
+            <button class="btn primary" data-m="share">📤 ${esc(t('bd.cert.share'))}</button>
+          </div>
+        </div>`;
+      document.body.appendChild(el);
+      const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) return close();
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        if (b.dataset.m === 'close') close();
+        else if (b.dataset.m === 'save') saveCert(r);
+        else if (b.dataset.m === 'share') shareCert(r);
+      });
+      el.querySelector('.bd-x').focus();
+    }
+
+    // ── 화면 ──
+    function screen() {
+      const c = st.cur, m = measures(c), layerOn = mapLayers.has('clean');
+      return `
+        <div class="screen badang">
+          <header class="page-head">
+            <button class="icon-btn round" data-go="home" aria-label="${esc(t('tab.home'))}">${ICON.back}</button>
+            <h2>🌊 ${esc(t('bd.title'))}</h2>
+            ${Points.chip()}
+          </header>
+          <div class="body">
+            <section class="bd-hero" id="bdGauge">
+              <div class="bd-sea-wrap">${seaSvg()}</div>
+              <div class="bd-hero-in">
+                <span class="bd-face" id="bdFace" aria-hidden="true">${guideSprite(c && c.items.length ? 'welcome' : 'point')}</span>
+                <p class="bd-bubble" id="bdBubble" aria-live="polite">${esc(c && c.items.length ? t('bd.thanks') : t('bd.hello'))}</p>
+              </div>
+              <div class="bd-g">
+                <div class="bd-g-head"><strong>${esc(t('bd.gauge'))}</strong><span class="bd-g-lv">${esc(t('bd.lv.' + level()))}</span></div>
+                <div class="bd-g-bar" role="progressbar" aria-label="${esc(t('bd.gauge'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct()}"><i class="bd-g-fill" style="width:${pct()}%"></i><b class="bd-g-pct">${pct()}%</b></div>
+                <small class="bd-g-sub">${esc(t('bd.gaugeSub', { n: st.total, g: GOAL }))}</small>
+              </div>
+            </section>
+
+            <section class="bd-run${c ? ' on' : ''}">
+              ${c ? `
+              <div class="bd-stats">
+                <div><small>⏱ ${esc(t('bd.time'))}</small><b id="bdTime">${fmtTime(elapsed())}</b></div>
+                <div><small>👣 ${esc(t('bd.steps'))}</small><b id="bdSteps">${m.steps.toLocaleString()}</b></div>
+                <div><small>📏 ${esc(t('bd.dist'))}</small><b id="bdDist">${fmtM(m.dist)}</b></div>
+              </div>
+              <p class="bd-src" id="bdSrc">${esc(t(m.src === 'motion' ? 'bd.motion' : m.src === 'gps' ? 'bd.gps' : 'bd.est'))}</p>
+              <div class="bd-net-row">
+                <div class="bd-net" id="bdNet">${netSvg(c.items)}</div>
+                <div class="bd-net-side">
+                  <strong>${esc(t('bd.net'))}</strong>
+                  <div class="bd-counts" id="bdCounts">${counts()}</div>
+                  ${c.items.length ? '' : `<small class="muted" id="bdEmpty">${esc(t('bd.netEmpty'))}</small>`}
+                </div>
+              </div>
+              <button class="btn primary bd-add" data-action="bd-add">${icon('glass', 22)}${esc(t('bd.add'))} <em>+${PTS}P</em></button>
+              <button class="btn bd-fin" data-action="bd-finish"${c.items.length ? '' : ' disabled'}>🏅 ${esc(t('bd.finish'))}</button>
+              <p class="bd-fin-hint" id="bdFinHint"${c.items.length ? ' hidden' : ''}>${esc(t('bd.finishHint'))}</p>
+              <button class="link-btn bd-cancel" data-action="bd-cancel">${esc(t('bd.cancel'))}</button>`
+              : `
+              <div class="bd-intro">
+                <div class="bd-net mini" aria-hidden="true">${netSvg([{ t: 'plastic' }, { t: 'can' }, { t: 'glass' }])}</div>
+                <p>${esc(t('bd.intro'))}</p>
+              </div>
+              <div class="bd-legend">${TYPES.map((tp) => `<span>${icon(tp, 26)}<small>${esc(t('bd.t.' + tp))}</small></span>`).join('')}</div>
+              <button class="btn primary bd-start" data-action="bd-start">🌊 ${esc(t('bd.start'))}</button>
+              ${st.last ? `<button class="link-btn bd-again" data-action="bd-cert">🏅 ${esc(t('bd.cert.again'))}</button>` : ''}`}
+            </section>
+
+            <section class="bd-clean">
+              <div class="section-head"><h3>♻️ ${esc(t('bd.ch.title'))}</h3></div>
+              <p class="bd-ch-lead">${esc(t('bd.ch.lead'))}</p>
+              <button class="bd-toggle" data-action="bd-layer" aria-pressed="${layerOn}"><span>🗺️ ${esc(t('bd.ch.toggle'))}</span><i aria-hidden="true"></i></button>
+              <ul class="bd-ch-list">
+                ${FAC.cleanhouses.map((h) => `<li>
+                  <span class="bd-ch-ico" aria-hidden="true">♻️</span>
+                  <span class="bd-ch-txt"><strong>${esc(ptext(h))}</strong><small>${esc(t('lc.sample'))}</small></span>
+                  <button class="btn small" data-action="bd-ch" data-id="${h.id}">${ICON.locate}${esc(t('bd.ch.map'))}</button>
+                </li>`).join('')}
+              </ul>
+            </section>
+          </div>
+          ${tabbar('')}
+          <span class="screen-label" style="bottom:calc(var(--safe-bottom) + var(--tabbar-h) + 14px)">BADANG</span>
+        </div>`;
+    }
+    function enter() { if (st.cur) startSensors(); }
+    function homeCard() {
+      return `<button class="bd-home" data-go="badang">
+        <span class="bd-home-art" aria-hidden="true">${netSvg((st.cur ? st.cur.items : []).length ? st.cur.items : [{ t: 'plastic' }, { t: 'glass' }])}</span>
+        <span class="bd-home-txt">
+          <strong>🌊 ${esc(t('bd.home'))}</strong>
+          <span>${esc(t('bd.homeSub', { n: st.total }))}</span>
+          <span class="bd-home-bar"><i style="width:${pct()}%"></i></span>
+        </span>
+        <span class="go" aria-hidden="true">${ICON.chev}</span>
+      </button>`;
+    }
+    // 처음 열 때 진행 중이던 플로깅이 있으면 센서를 다시 켬 (어느 화면에 있든 거리·걸음은 계속 셈)
+    if (st.cur) setTimeout(startSensors, 0);
+    window.addEventListener('storage', (e) => { if (e.key === KEY) st = load(); });
+    return { screen, enter, homeCard, begin, cancel, finish, openAdd, openCert: () => openCert(st.last), add, reset() { stopSensors(); st = { total: 0, byType: {}, sessions: 0, cur: null, last: null }; save(); } };
+  })();
+
   const SCREENS = {
     puzzle: { render: () => Puzzle.render(), enter: () => Puzzle.enter() },
+    badang: { render: () => Plog.screen(), enter: () => Plog.enter() },
     splash: {
       render: () => `
         <div class="screen splash">
@@ -882,6 +1334,8 @@
                 <button class="cta" data-go="course">${esc(t('home.heroCta'))} ${ICON.arrow}</button>
               </div>
             </section>
+
+            <section>${Plog.homeCard()}</section>
 
             <section>
               <div class="section-head"><h3>${esc(t('home.villageMap'))}</h3><button class="link-btn" data-go="map">${esc(t('home.openMap'))}</button></div>
@@ -1000,7 +1454,7 @@
           </button>
           <div class="layers-panel" id="layersPanel" hidden>
             <p>${esc(t('ly.title'))}</p>
-            ${[['toilet', '🚻'], ['access', '♿'], ['parking', '🅿️'], ['bike', '🚲'], ['local', '🍡']].map(([id, em]) => `
+            ${[['toilet', '🚻'], ['access', '♿'], ['parking', '🅿️'], ['bike', '🚲'], ['clean', '♻️'], ['local', '🍡']].map(([id, em]) => `
               <button class="ly-item" data-action="map-layer" data-id="${id}" aria-pressed="${mapLayers.has(id)}">
                 <span class="ly-em" aria-hidden="true">${em}</span><span>${esc(t('ly.' + id))}</span><i aria-hidden="true"></i>
               </button>`).join('')}
@@ -1240,6 +1694,7 @@
   // ── 지도 레이어: 공중화장실 · 무장애 길 · 공영주차장(혼잡도) · 체험/맛집 ──
   const FAC = window.FACILITIES || { toilets: [], parking: [], paths: [] };
   FAC.bikes = FAC.bikes || [];
+  FAC.cleanhouses = FAC.cleanhouses || [];
   const LOCALS = window.LOCAL || { experiences: [], food: [] };
   const ptext = (o) => o[lang] || o.en || o.ko; // 장소 글자 (ko·en·zh·ja·vi, 빠진 언어는 영어)
   let layerGroups = {};
@@ -1268,6 +1723,7 @@
     if (kind === 'parking') { item = pick(FAC.parking); emoji = '🅿️'; name = item && ptext(item); }
     if (kind === 'access') { item = pick(FAC.paths); emoji = '♿'; name = item && ptext(item); }
     if (kind === 'bike') { item = pick(FAC.bikes); emoji = '🚲'; name = item && ptext(item).name; }
+    if (kind === 'clean') { item = pick(FAC.cleanhouses); emoji = '♻️'; name = item && ptext(item); }
     if (kind === 'exp') { item = pick(LOCALS.experiences); emoji = item && item.emoji; name = item && ptext(item).name; }
     if (kind === 'food') { item = pick(LOCALS.food); emoji = item && item.emoji; name = item && ptext(item).name; }
     if (!item) return null;
@@ -1277,6 +1733,7 @@
   function facIcon(kind, item) {
     if (kind === 'parking') { const lv = parkingLevel(item); return `<span class="fac fac-parking"><b>P</b><i class="cong c-${lv}">${esc(t('cg.est'))} ${esc(t('cg.' + lv))}</i></span>`; }
     if (kind === 'toilet') return `<span class="fac fac-toilet">🚻${item.access ? '<i>♿</i>' : ''}</span>`;
+    if (kind === 'clean') return '<span class="fac fac-clean">♻️</span>';
     if (kind === 'bike') return `<span class="fac fac-bike">🚲${item.ebike ? '<i>⚡</i>' : ''}</span>`;
     return `<span class="fac fac-local fac-${item.type || 'exp'}">${item.emoji}</span>`;
   }
@@ -1287,6 +1744,7 @@
     }).on('click', () => { const p = findPlace(kind, item.id); if (p) openDirections(p); });
     layerGroups.toilet = L.layerGroup(FAC.toilets.map((x) => mk('toilet', x)));
     layerGroups.bike = L.layerGroup(FAC.bikes.map((x) => mk('bike', x)));
+    layerGroups.clean = L.layerGroup(FAC.cleanhouses.map((x) => mk('clean', x)));
     layerGroups.parking = L.layerGroup(FAC.parking.map((x) => mk('parking', x)));
     layerGroups.local = L.layerGroup([...LOCALS.experiences.map((x) => mk('exp', x)), ...LOCALS.food.map((x) => mk('food', x))]);
     // 무장애 길: 연두색 굵은 길 + 가운데 흰 점선, 가운데쯤 ♿ 표시
@@ -1309,7 +1767,7 @@
   }
   // 카드에서 누른 장소를 지도에 보여 주기: 그 종류의 레이어를 켜고 지도 탭으로
   function focusPlace(kind, id) {
-    const layer = { toilet: 'toilet', parking: 'parking', access: 'access', bike: 'bike', exp: 'local', food: 'local' }[kind];
+    const layer = { toilet: 'toilet', parking: 'parking', access: 'access', bike: 'bike', clean: 'clean', exp: 'local', food: 'local' }[kind];
     if (layer && !mapLayers.has(layer)) toggleLayer(layer, true);
     mapFocusPlace = { kind, id };
     mapSelected = null; mapCourse = null;
@@ -1337,6 +1795,7 @@
     if (place.kind === 'food' || place.kind === 'bike') { const o = openState(it); return `<span class="bdg op-${o.k}">${esc(o.label)}</span>`; }
     if (place.kind === 'exp') return `<span class="bdg book-${it.booking}">${esc(t('bk.' + it.booking))}</span>`;
     if (place.kind === 'access') return `<span class="bdg ok">♿ ${esc(t('lc.kind.access'))}</span>`;
+    if (place.kind === 'clean') return `<span class="bdg ok">${esc(t('bd.ch.badge'))}</span>`;
     return '';
   }
   function openDirections(place) {
@@ -1405,7 +1864,7 @@
     el.querySelector('.dir-close').focus();
     Narrator.say(el._speech); // "흑돼지 구이집까지 남쪽으로 약 320미터, 걸어서 약 6분이에요"
   }
-  const isSample = (place) => ['toilet', 'parking', 'access', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
+  const isSample = (place) => ['toilet', 'parking', 'access', 'clean', 'exp', 'food'].includes(place.kind); // 지금은 모두 예시 데이터
 
   // ── 홈: 한눈에 보는 마을 그림 지도 (움직이지 않는 미리보기, 누르면 지도 탭으로) ──
   // 홈은 위성/그림 설정과 상관없이 항상 그림 지도
@@ -2169,6 +2628,13 @@
     else if (d.action === 'enter') navigate(Puzzle.next()); // 로그인 → (처음이면 지도 퍼즐) → 홈
     else if (d.action === 'pz-skip') Puzzle.skip();
     else if (d.action === 'pz-go') Puzzle.go(el);
+    else if (d.action === 'bd-start') Plog.begin();
+    else if (d.action === 'bd-add') Plog.openAdd(el);
+    else if (d.action === 'bd-finish') Plog.finish();
+    else if (d.action === 'bd-cancel') Plog.cancel();
+    else if (d.action === 'bd-cert') Plog.openCert();
+    else if (d.action === 'bd-layer') { toggleLayer('clean'); el.setAttribute('aria-pressed', mapLayers.has('clean')); }
+    else if (d.action === 'bd-ch') focusPlace('clean', d.id);
     else if (d.action === 'lc-tab') { localTab = d.id; render(); }
     else if (d.action === 'quiz') Quiz.open(d.id);
     else if (d.action === 'quiz-next') { const q = Quiz.nextOpen(); if (q) Quiz.open(q.id); else toast(t('qz.allDone')); }

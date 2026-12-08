@@ -338,6 +338,13 @@ window.FACILITIES = {
       ja: { name: 'シュンシュン・レンタルショップ 月汀里店', note: '自転車 · キックボード · ☎ 0507-1366-5083' },
       vi: { name: 'Cửa hàng thuê xe Ssyungssyung – Woljeong-ri', note: 'Xe đạp · xe scooter · ☎ 0507-1366-5083' } },
   ],
+  // 클린하우스 (마을 쓰레기 배출 장소): 하도리·세화리 해안도로 근처 '예시' 위치. 실제 위치는 제주시 클린하우스 현황으로 바꿀 것
+  cleanhouses: [
+    { id: 'ch-sehwa-port', lat: 33.5262, lng: 126.8575, ko: '세화포구 클린하우스', en: 'Sehwa Port clean house', zh: '细花浦口清洁屋', ja: '細花浦口のクリーンハウス', vi: 'Điểm đổ rác cảng Sehwa' },
+    { id: 'ch-sehwa-museum', lat: 33.5243, lng: 126.8660, ko: '세화리 해안도로(해녀박물관 앞) 클린하우스', en: 'Sehwa-ri coast road clean house (by the Haenyeo Museum)', zh: '细花里海岸路清洁屋（海女博物馆前）', ja: '細花里海岸道路のクリーンハウス（海女博物館前）', vi: 'Điểm đổ rác đường biển Sehwa-ri (trước Bảo tàng Hải nữ)' },
+    { id: 'ch-hado-byeol', lat: 33.5228, lng: 126.8925, ko: '하도리 별방진 앞 클린하우스', en: 'Hado-ri clean house by Byeolbangjin', zh: '下道里别防镇前清洁屋', ja: '下道里・別防鎮前のクリーンハウス', vi: 'Điểm đổ rác Hado-ri cạnh Byeolbangjin' },
+    { id: 'ch-hado-beach', lat: 33.5150, lng: 126.8968, ko: '하도해변 입구 클린하우스', en: 'Hado Beach entrance clean house', zh: '下道海边入口清洁屋', ja: '下道ビーチ入口のクリーンハウス', vi: 'Điểm đổ rác lối vào bãi biển Hado' },
+  ],
   // 무장애 길: 턱·계단이 적은 길 (예시)
   paths: [
     { id: 'bf-sehwa', ko: '세화해변 ~ 해녀박물관 해안길', en: 'Sehwa Beach – Haenyeo Museum shore path', zh: '细花海边～海女博物馆海岸路', ja: '細花ビーチ〜海女博物館の海岸道', vi: 'Đường biển Sehwa – Bảo tàng Hải nữ',
