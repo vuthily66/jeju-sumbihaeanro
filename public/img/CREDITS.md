@@ -1,0 +1,29 @@
+# 이미지 출처
+
+| 파일 | 내용 | 쓰는 곳 | 만든 이 | 라이선스 |
+|---|---|---|---|---|
+| village.svg | 바다·현무암 해안·테왁·원담 일러스트 | 카메라 대체 화면 | 이 프로젝트에서 직접 그림 | 자유롭게 사용 |
+| guide/character-sheet.webp | 숨비 가이드(해녀 캐릭터)·돌멩이 친구 캐릭터 시트 원본 | 아래 그림들의 원본 | 프로젝트 담당자 제공 | 프로젝트 담당자에게 확인 |
+| guide/*.png | 숨비 가이드 포즈 4종(welcome·explain·point·caution)·돌멩이 친구 3종(dol-*) | 앱 곳곳 | 위 시트에서 배경을 지워 잘라 냄 | 위와 같음 |
+| spots/museum.jpg | 제주해녀박물관 정면 | 명소: 제주해녀박물관 | Vanbasten 23 — [원본](https://commons.wikimedia.org/wiki/File:Haenyeo_Museum.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| spots/byeolbangjin.jpg | 별방진 성벽과 하도 포구 | 명소: 별방진 | 제주특별자치도 (2021 촬영, 제주의 문화재) — [원본](https://www.kogl.or.kr/recommend/recommendDivView.do?recommendIdx=39673&division=img) | 공공누리 제1유형 (출처표시) |
+| spots/sehwa-sea.jpg | 해녀박물관 전망대에서 본 세화 바다 | 명소: 세화해변·세화오일시장 | Sgroey — [원본](https://commons.wikimedia.org/wiki/File:Sehwa_jeju_korea.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+- `spots/` 사진은 Wikimedia Commons 원본을 1280px 로 줄인 것 말고는 바꾸지 않았습니다. CC BY-SA 라 출처·라이선스를 지우면 안 되고, 고친 사진도 같은 라이선스로 공개해야 합니다.
+- 위 3곳 말고는 아직 사진을 넣지 않았습니다 (이모지로 보임). 김녕·월정리·지미봉·만장굴 등은 Wikimedia Commons·공공누리에서 자유 이용 사진을 찾아 넣을 수 있습니다. 구글 이미지 검색에 나오는 사진은 대부분 저작권이 있으니 넣지 마세요.
+
+# 영상 출처
+
+영상 파일은 앱에 넣지 않았습니다. 명소 화면에서 썸네일을 누를 때만 유튜브 퍼가기 플레이어(youtube-nocookie.com)로 재생합니다 (`js/data.js` 의 `VIDEOS`).
+
+| 영상 | 채널 | 쓰는 곳 |
+|---|---|---|
+| [제주 숨비소리길 (영어자막)](https://www.youtube.com/watch?v=SUYOwupF7XM) | 해녀박물관 (HAENYEO MUSEUM) 공식 | 제주해녀박물관 |
+| [숨비소리](https://www.youtube.com/watch?v=Y1D_MMn4UNw) (박물관 2전시실 불턱 영상) | 해녀박물관 공식 | 제주해녀박물관 |
+
+## 홈 첫 카드 그림
+
+- `stonewall.svg`: 현무암 돌담 그림. `tools/make-stonewall.ps1` 로 직접 그림 (출처 표기 필요 없음)
+- `hero-haenyeo.jpg`: 돌담 위 해녀 그림. 앱 주인이 준 그림에서 해녀 부분만 잘라 씀
+- `login-bg.jpg`: 로그인 화면 배경 (달밤의 하도리 바다·밭담길·해녀 그림). 앱 주인이 준 그림
+- `splash-bg.jpg`: 스플래시 배경 (오름·바다·테왁·해녀·돌담 그림). 앱 주인이 준 그림

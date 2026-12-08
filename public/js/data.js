@@ -1,0 +1,565 @@
+// 구좌 숨비해안로 안내 데이터 (제주시 구좌읍 김녕해수욕장 ~ 종달 두문포 교차로, 약 24.77km 해안 도로)
+// 2025년 11월 13일 국토교통부 '대한민국 관광도로' 첫 지정 6곳 가운데 하나 (제주시 신청). 이름은 해녀의 '숨비소리'와 해안로를 합친 것.
+// 출처: 정책브리핑(korea.kr) 2025.11.13, 제주MBC·미디어제주·뉴스N제주 등 언론 기사, 제주해녀박물관·세계유산본부 누리집 — README 참고
+// ⚠️ 운영 전 현지 안내판·제주시 자료로 내용과 좌표를 반드시 확인하세요.
+// lat/lng: 해녀박물관만 비짓제주 좌표이고, 나머지는 모두 지도에서 어림한 '대략 위치'(approx: true)입니다 (오차 수백 m 가능).
+//   현장 GPS나 지도 앱으로 확인해 좌표를 고친 뒤 approx 를 지우세요. 스탬프 판정도 그 뒤에야 정확해집니다.
+// side: true = 해안로에서 조금 들어가는 '근처 들르기' 명소 (만장굴)
+// 분류 id 는 화면 색(app.css 의 .cat-*)을 그대로 쓰려고 예전 id 를 재사용합니다:
+//   culture=해녀문화 · fortress=역사 · gov=오름·자연유산 · house=마을·포구·시장 · nature=해변
+
+window.VILLAGE = {
+  name: '숨비해안로', // 앱(서비스) 이름
+  address: '제주특별자치도 제주시 구좌읍 (김녕해수욕장 ~ 종달 두문포 교차로)',
+  center: { lat: 33.527, lng: 126.835 }, // 도로 중심 근사값 (지도 중심 · '도로 근처에 있나' 판정용)
+  radius: 9000, // center 에서 이 거리(m) 안이면 '숨비해안로 안'으로 봄 (24.77km 도로 + 만장굴을 다 덮도록)
+  origin: { lat: 33.5577, lng: 126.7592 }, // 출발점 = 김녕해수욕장. 멀리 있을 때 길찾기·거리 계산의 기준
+  summary:
+    '제주시 구좌읍 김녕해수욕장에서 종달리 두문포 교차로까지, 바다를 따라 이어지는 약 24.77km의 해안 도로입니다. ' +
+    '2025년 11월 국토교통부가 처음 지정한 \'대한민국 관광도로\' 여섯 곳 가운데 하나로, 해녀가 물 위로 올라와 내쉬는 숨비소리에서 이름을 따왔습니다. ' +
+    '에메랄드빛 해변과 해녀 마을, 별방진과 오름을 차나 자전거로 잇고, 마음에 드는 구간은 걸어서 둘러보세요.',
+};
+
+window.CATEGORIES = [
+  { id: 'all', label: '전체' },
+  { id: 'nature', label: '해변' },
+  { id: 'culture', label: '해녀문화' },
+  { id: 'house', label: '마을·포구·시장' },
+  { id: 'fortress', label: '역사' },
+  { id: 'gov', label: '오름·자연유산' },
+];
+
+// 서쪽(김녕) → 동쪽(종달) 순서. 마지막 만장굴은 근처 들르기
+window.SPOTS = [
+  {
+    id: 'gimnyeong',
+    name: '김녕해수욕장',
+    category: 'nature',
+    emoji: '🏖️',
+    short: '숨비해안로가 시작되는 하얀 모래와 에메랄드 바다',
+    narration:
+      '숨비해안로의 출발점, 김녕해수욕장입니다. 성세기해변이라고도 부릅니다. 조개껍질이 부서져 생긴 하얀 모래와 검은 현무암, 얕은 에메랄드빛 바다가 함께 어우러집니다. ' +
+      '김녕은 예부터 해녀가 많은 마을입니다. 물때가 맞으면 테왁을 띄우고 물질하는 해녀들을 볼 수도 있습니다. ' +
+      '여기서부터 종달리까지 약 25킬로미터, 바다를 왼쪽 어깨에 두고 동쪽으로 달려 보세요.',
+    detail: '숨비해안로의 서쪽 시작점입니다. 넓은 백사장과 얕은 바다로 여름 물놀이와 캠핑에 좋고, 주변에 해녀 마을이 있습니다.',
+    duration: 40,
+    lat: 33.5577, lng: 126.7592, approx: true,
+  },
+  {
+    id: 'woljeong',
+    name: '월정리해변',
+    category: 'nature',
+    emoji: '🌙',
+    short: '달이 머무는 바닷가, 카페 거리와 풍차가 있는 해변',
+    narration:
+      '월정리해변입니다. 월정은 달 월, 물가 정 자를 써서 \'달이 머무는 바닷가\'라는 뜻으로 풀이합니다. ' +
+      '물빛이 고와 바닷가를 따라 카페와 가게가 줄지어 들어섰고, 수평선 쪽으로는 하얀 풍력발전기가 천천히 돌아갑니다. ' +
+      '물이 빠지면 모래 위로 검은 현무암이 드러나니, 맨발로 걸을 때는 바위를 조심하세요.',
+    detail: '고운 모래와 투명한 바다, 해안 카페 거리로 유명한 해변입니다. 주차 공간이 좁아 주말에는 붐빕니다.',
+    duration: 40,
+    lat: 33.5563, lng: 126.7958, approx: true,
+  },
+  {
+    id: 'haengwon',
+    name: '행원 풍력발전단지·포구',
+    category: 'house',
+    emoji: '🌬️',
+    short: '바닷바람을 전기로 바꾸는 풍차 마을과 옛 포구',
+    narration:
+      '바람 많은 제주, 그 바람을 가장 먼저 전기로 바꾼 곳 가운데 하나가 이곳 행원리입니다. 해안을 따라 커다란 풍력발전기들이 줄지어 서 있습니다. ' +
+      '행원 포구는 조선의 광해군이 1637년 제주로 유배 올 때 배를 댄 곳으로 전해지며, 포구 근처에 이를 알리는 비석이 있습니다. ' +
+      '바람의 방향을 따라 돌아가는 날개를 보며, 섬사람들에게 바람이 어떤 존재였을지 떠올려 보세요.',
+    detail: '해안을 따라 풍력발전기가 늘어선 마을입니다. 광해군이 유배 와서 처음 닿은 곳으로 전해지는 포구가 있습니다.',
+    duration: 20,
+    lat: 33.5527, lng: 126.8045, approx: true,
+  },
+  {
+    id: 'pyeongdae',
+    name: '평대해변',
+    category: 'nature',
+    emoji: '🥕',
+    short: '당근 밭과 맞닿은 조용하고 얕은 바다',
+    narration:
+      '평대해변입니다. 이름처럼 평평한 바닷가에 물이 얕고 잔잔해, 붐비는 해변을 피해 쉬어 가기 좋습니다. ' +
+      '길 건너 마을 쪽으로 눈을 돌리면 검은 돌담 사이로 밭이 이어집니다. 구좌는 화산재가 섞인 흙에서 자라는 당근으로 이름난 곳입니다. ' +
+      '겨울이면 당근 수확이 한창이니, 마을 가게에서 당근 주스 한 잔을 맛보세요.',
+    detail: '물이 얕고 사람이 적은 해변입니다. 구좌 당근 밭과 돌담이 해안 가까이까지 이어집니다.',
+    duration: 20,
+    lat: 33.5337, lng: 126.8374, approx: true,
+  },
+  {
+    id: 'sehwa',
+    name: '세화해변·세화오일시장',
+    category: 'house',
+    emoji: '🧺',
+    short: '푸른 해변 앞에 닷새마다 서는 바닷가 장터',
+    narration:
+      '세화해변과 세화민속오일시장입니다. 장은 날짜 끝자리가 5와 0인 날, 닷새마다 바닷가 바로 앞에서 열립니다. ' +
+      '1932년 1월, 하도리와 세화리 해녀들이 일제의 수탈에 맞서 행진한 곳이 바로 이 세화 장터였습니다. 우리나라에서 가장 큰 여성 항일운동, 제주해녀항일운동입니다. ' +
+      '장날이라면 해녀들이 잡은 해산물과 구좌 당근, 제주 먹거리를 구경해 보세요.',
+    detail: '날짜 끝자리 5·0인 날 열리는 오일장과 해변이 붙어 있습니다. 1932년 해녀항일운동의 시위 장소였습니다.',
+    duration: 40,
+    lat: 33.5254, lng: 126.8597, approx: true,
+    image: 'img/spots/sehwa-sea.jpg',
+    credit: '사진: 해녀박물관 전망대에서 본 세화 바다 — Sgroey · CC BY-SA 4.0 · Wikimedia Commons',
+  },
+  {
+    id: 'museum',
+    name: '제주해녀박물관',
+    category: 'culture',
+    emoji: '🤿',
+    short: '숨비해안로의 이름이 된 해녀의 삶과 이야기',
+    narration:
+      '제주해녀박물관입니다. 숨비해안로라는 이름은 물질을 마친 해녀가 물 위로 올라와 참았던 숨을 휘파람처럼 내쉬는 소리, 숨비소리에서 왔습니다. ' +
+      '2006년에 문을 연 이 박물관에는 해녀의 역사와 생활, 신앙과 공동체 문화가 전시되어 있습니다. 제주해녀문화는 2016년 유네스코 인류무형문화유산에 올랐습니다. ' +
+      '입구의 해녀항일운동기념탑을 둘러보고, 3층 전망대에서 세화 바다를 내려다보세요.',
+    detail: '해녀의 역사·생활·신앙·공동체를 전시하는 박물관입니다. 관람 09:00~18:00, 매주 월요일 휴관 (공식 사이트 기준). 해녀박물관에서 출발하는 걷기 길 \'숨비소리길\'(약 5.6km)도 있습니다.',
+    duration: 60,
+    lat: 33.52428, lng: 126.86291, // 비짓제주 좌표
+    image: 'img/spots/museum.jpg',
+    credit: '사진: Vanbasten 23 · CC BY-SA 3.0 · Wikimedia Commons',
+    videos: ['sumbiTrail', 'bulteok'],
+  },
+  {
+    id: 'byeolbangjin',
+    name: '별방진',
+    category: 'fortress',
+    emoji: '🏯',
+    short: '왜구를 막으려 1510년에 쌓은 돌 성',
+    narration:
+      '눈앞의 돌 성곽이 별방진입니다. 1510년, 조선 중종 때 제주목사 장림이 우도 근처 바다에 자주 나타나던 왜구를 막으려고 김녕에 있던 방호소를 이곳으로 옮겨 쌓았습니다. ' +
+      '둘레는 약 1천 미터, 높이는 3.5미터 정도로, 동서로 길쭉한 타원 모양이며 문이 세 개 있었습니다. ' +
+      '별방은 하도리의 옛 이름입니다. 성벽에 올라 하도 바다를 바라보며, 바다를 지키던 사람들의 시선을 따라가 보세요.',
+    detail: '1510년 왜구 방어를 위해 쌓은 진성으로 둘레 약 1,008m, 높이 약 3.5m입니다. 제주도 기념물 제24호.',
+    duration: 20,
+    lat: 33.5235, lng: 126.894, approx: true,
+    image: 'img/spots/byeolbangjin.jpg',
+    credit: '사진: 제주특별자치도(2021) · 공공누리 제1유형 · kogl.or.kr',
+  },
+  {
+    id: 'hado',
+    name: '하도해변·철새도래지',
+    category: 'nature',
+    emoji: '🦢',
+    short: '겨울 철새가 쉬어 가는 호수 같은 바닷가',
+    narration:
+      '하도해변과 하도 철새도래지입니다. 바다와 이어진 넓은 물웅덩이, 곧 석호에 겨울이면 오리와 기러기 같은 철새들이 무리 지어 찾아옵니다. ' +
+      '하도리는 지금도 해녀가 많은 마을입니다. 해안 곳곳에 해녀들이 옷을 갈아입고 불을 쬐던 돌담 쉼터, 불턱이 남아 있습니다. ' +
+      '새들이 놀라지 않게 물가에서는 조용히, 천천히 걸어 주세요.',
+    detail: '바다와 이어진 석호에 겨울 철새가 모이는 곳입니다. 새를 볼 때는 거리를 두고 조용히 관찰하세요.',
+    duration: 30,
+    lat: 33.514, lng: 126.899, approx: true,
+  },
+  {
+    id: 'tokkiseom',
+    name: '토끼섬',
+    category: 'gov',
+    emoji: '🐇',
+    short: '한여름 하얀 문주란 꽃이 덮는 작은 섬',
+    narration:
+      '바다 건너 보이는 작은 섬이 토끼섬입니다. 여름이면 섬을 하얗게 덮는 문주란 꽃이 마치 하얀 토끼처럼 보여서 붙은 이름입니다. ' +
+      '이곳은 우리나라에서 문주란이 자라는 유일한 자생지로, 천연기념물로 보호받고 있습니다. ' +
+      '꽃이 피는 7월에서 9월 사이에 오면 바닷가에서도 하얀 꽃무리를 볼 수 있습니다. 섬에는 허락 없이 들어갈 수 없으니 해안에서 바라봐 주세요.',
+    detail: '국내 유일의 문주란 자생지로 천연기념물 \'제주 토끼섬 문주란 자생지\'입니다. 꽃은 7~9월. 섬 출입은 제한됩니다.',
+    duration: 15,
+    lat: 33.5205, lng: 126.9035, approx: true,
+  },
+  {
+    id: 'jimibong',
+    name: '지미봉',
+    category: 'gov',
+    emoji: '⛰️',
+    short: '제주 동쪽 끝, 우도와 성산일출봉이 보이는 오름',
+    narration:
+      '지미봉은 높이 약 166미터의 오름입니다. 지미는 땅 지, 꼬리 미 자를 써서 \'제주 땅의 꼬리\', 곧 섬의 동쪽 끝이라는 뜻으로 풀이합니다. ' +
+      '정상까지는 가파른 계단길로 30분 남짓 걸리지만, 오르고 나면 우도와 성산일출봉, 종달리 마을과 밭담이 한눈에 펼쳐집니다. ' +
+      '조선 시대에는 정상에 봉수대가 있어 바다를 지켜보았습니다. 물과 편한 신발을 꼭 챙기세요.',
+    detail: '높이 약 166m. 정상까지 가파른 길로 30~40분. 우도·성산일출봉 전망이 뛰어나 해돋이 명소로도 꼽힙니다.',
+    duration: 60,
+    lat: 33.499, lng: 126.895, approx: true,
+  },
+  {
+    id: 'jongdal',
+    name: '종달 두문포',
+    category: 'house',
+    emoji: '⛵',
+    short: '숨비해안로가 끝나는 종달리 바닷가',
+    narration:
+      '숨비해안로의 끝, 종달리 두문포입니다. 종달리는 \'제주의 동쪽 끝 마을\'로, 예부터 바닷물로 소금을 만들던 소금밭으로 이름났던 곳입니다. ' +
+      '바다 건너로 소가 누운 모양의 우도와 성산일출봉이 가깝게 보입니다. 해안로는 여기서 성산 쪽으로 이어지지만, 관광도로로 지정된 구좌 구간은 이곳까지입니다. ' +
+      '24.77킬로미터를 달려온 길, 마지막으로 바다를 향해 크게 숨 한 번 내쉬어 보세요. 숨비소리처럼요.',
+    detail: '숨비해안로의 동쪽 끝입니다. 우도와 성산일출봉이 가깝게 보이고, 옛 소금밭 이야기가 남은 마을입니다.',
+    duration: 20,
+    lat: 33.4955, lng: 126.91, approx: true,
+  },
+  {
+    id: 'manjanggul',
+    name: '만장굴 (근처 들르기)',
+    category: 'gov',
+    emoji: '🕳️',
+    short: '김녕에서 차로 10분, 세계자연유산 용암동굴',
+    narration:
+      '해안로에서 조금 들어온 만장굴입니다. 수십만 년 전 거문오름에서 흘러나온 용암이 만든 용암동굴로, 전체 길이가 약 7.4킬로미터에 이릅니다. ' +
+      '2007년 \'제주 화산섬과 용암동굴\'의 하나로 유네스코 세계자연유산에 올랐습니다. 공개 구간 끝에는 높이 약 7.6미터의 용암석주가 서 있습니다. ' +
+      '굴 안은 일 년 내내 서늘하고 바닥이 젖어 미끄러우니, 겉옷과 미끄럽지 않은 신발을 준비하세요.',
+    detail: '유네스코 세계자연유산 용암동굴입니다. 공개 구간 약 1km. 굴 안은 연중 서늘하고 미끄럽습니다. 운영 시간·휴관일은 방문 전 확인하세요.',
+    duration: 60,
+    lat: 33.5284, lng: 126.7716, approx: true,
+    side: true,
+  },
+];
+
+// 명소 화면의 '영상으로 보기' (유튜브 공식 채널 영상을 퍼가기 플레이어로 재생, 파일은 앱에 넣지 않음)
+window.VIDEOS = {
+  sumbiTrail: {
+    yt: 'SUYOwupF7XM', min: 7, by: '해녀박물관 (HAENYEO MUSEUM)',
+    ko: '해녀박물관에서 출발하는 숨비소리길 (영어 자막)', en: 'The Sumbisori Trail from the Haenyeo Museum (English subtitles)', zh: '从海女博物馆出发的 Sumbisori 小路（英文字幕）', ja: '海女博物館から歩くスムビソリの道（英語字幕）', vi: 'Đường Sumbisori từ Bảo tàng Hải nữ (phụ đề tiếng Anh)',
+  },
+  bulteok: {
+    yt: 'Y1D_MMn4UNw', min: 4, by: '해녀박물관',
+    ko: '숨비소리 — 해녀박물관 불턱 영상', en: 'Sumbisori — bulteok film from the Haenyeo Museum', zh: '海女的呼吸声——海女博物馆“不特”影像', ja: 'スムビソリ — 海女博物館のプルトク映像', vi: 'Sumbisori — phim về bulteok của Bảo tàng Hải nữ',
+  },
+};
+
+// 기본 코스 (코스 탭) — 24.77km 도로라 전체는 차·자전거로, 구간은 걷거나 천천히 달리기
+// · minutes: 이동 + 머무는 시간을 사람이 어림한 값 (없으면 명소 머무는 시간만 더함)
+window.COURSES = [
+  {
+    id: 'full',
+    title: '숨비해안로 전체 (차·자전거)',
+    desc: '김녕해수욕장에서 종달 두문포까지 약 24.77km. 차로 반나절, 자전거로 하루',
+    stops: ['gimnyeong', 'woljeong', 'haengwon', 'pyeongdae', 'sehwa', 'museum', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'jongdal'],
+  },
+  {
+    id: 'west',
+    title: '서쪽 구간: 에메랄드 해변길',
+    desc: '김녕 → 월정 → 행원 → 평대 → 세화, 해변과 풍차를 잇는 약 13km',
+    stops: ['gimnyeong', 'woljeong', 'haengwon', 'pyeongdae', 'sehwa'],
+  },
+  {
+    id: 'east',
+    title: '동쪽 구간: 해녀 마을과 땅끝 오름',
+    desc: '해녀박물관 → 별방진 → 하도 → 토끼섬 → 지미봉 → 종달, 약 11km',
+    stops: ['museum', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'jongdal'],
+  },
+];
+
+// ── 상황별 맞춤 추천 코스 (지도 위 칩으로 고름) ──
+// · curated: true 인 코스만 지도 위 칩에 나옴. 코스 탭·따라가기에서도 그대로 쓸 수 있음
+// · minutes: 총 소요 시간(분) — 이동 시간 + 머무는 시간을 사람이 정한 값
+// · cur: 칩 이름 · 핵심 포인트 3줄 · 해설사 안내 멘트 (ko·en·zh·ja·vi — 멘트는 음성으로도 읽음)
+window.COURSES.push(
+  {
+    id: 'kids', curated: true, emoji: '👶', color: '#2f9e6a', pose: 'welcome', minutes: 300,
+    title: '아이와 함께하는 바다·동굴 코스',
+    desc: '용암동굴 탐험, 얕은 해변 물놀이, 해녀박물관까지 하루',
+    stops: ['manjanggul', 'gimnyeong', 'sehwa', 'museum'],
+    cur: {
+      ko: { chip: '아이와 함께', points: ['서늘한 용암동굴 만장굴 탐험', '얕고 잔잔한 김녕 바다 물놀이', '해녀박물관 어린이 눈높이 전시'], say: '동굴 탐험하고, 바다에서 첨벙첨벙 놀고, 해녀 이야기까지! 아이들이 좋아하는 것만 골랐어요.' },
+      en: { chip: 'With kids', points: ['Explore the cool Manjanggul lava tube', 'Splash in the calm, shallow Gimnyeong sea', 'Kid-friendly exhibits at the Haenyeo Museum'], say: 'A cave adventure, splashing in the sea and haenyeo stories — I picked only the things kids love!' },
+      zh: { chip: '亲子路线', points: ['探访凉爽的熔岩洞窟万丈窟', '在浅而平静的金宁海边戏水', '海女博物馆的亲子展览'], say: '探洞、玩水，再听海女的故事！我只挑了孩子们喜欢的地方哦。' },
+      ja: { chip: '子どもと一緒に', points: ['ひんやり涼しい溶岩洞窟・万丈窟を探検', '浅くて穏やかな金寧の海で水遊び', '海女博物館で子ども向けの展示'], say: '洞窟探検に海遊び、そして海女のお話まで！子どもが喜ぶものだけ選びました。' },
+      vi: { chip: 'Cùng trẻ nhỏ', points: ['Khám phá hang dung nham mát lạnh Manjanggul', 'Nghịch nước ở biển Gimnyeong nông và êm', 'Triển lãm dễ hiểu cho trẻ ở Bảo tàng Hải nữ'], say: 'Thám hiểm hang, té nước ngoài biển và nghe chuyện hải nữ — mình chỉ chọn những gì trẻ con thích thôi!' },
+    },
+  },
+  {
+    id: 'haenyeo', curated: true, emoji: '🤿', color: '#1f7fb3', pose: 'point', minutes: 180,
+    title: '해녀의 바다 따라가기',
+    desc: '해녀들이 행진한 세화 장터에서 박물관, 해녀 마을 하도까지',
+    stops: ['sehwa', 'museum', 'byeolbangjin', 'hado'],
+    cur: {
+      ko: { chip: '해녀의 바다', points: ['1932년 해녀들이 행진한 세화 장터', '해녀의 삶을 담은 해녀박물관', '불턱이 남은 해녀 마을 하도리'], say: '숨비해안로라는 이름을 준 해녀 삼춘들의 바다예요. 물질하는 테왁이 보이면 숨비소리에 귀 기울여 보세요!' },
+      en: { chip: 'The haenyeo’s sea', points: ['Sehwa market, where divers marched in 1932', 'The Haenyeo Museum and the divers’ lives', 'Hado, a diving village with old bulteok'], say: 'This is the sea of the haenyeo who gave the road its name. If you spot an orange tewak float, listen for the sumbisori!' },
+      zh: { chip: '海女的大海', points: ['1932年海女游行的细花集市', '讲述海女生活的海女博物馆', '留有“不特”的海女村下道里'], say: '这是给这条路起名的海女们的大海。看到海上的橙色浮球，就仔细听听Sumbi声吧！' },
+      ja: { chip: '海女の海', points: ['1932年に海女が行進した細花の市', '海女の暮らしを伝える海女博物館', 'プルトクが残る海女の村・下道里'], say: 'この道に名前をくれた海女さんたちの海です。テワクが浮かんでいたら、スムビソリに耳をすませてみて！' },
+      vi: { chip: 'Biển của hải nữ', points: ['Chợ Sehwa, nơi hải nữ tuần hành năm 1932', 'Bảo tàng Hải nữ kể về cuộc đời họ', 'Làng hải nữ Hado còn giữ những bulteok'], say: 'Đây là biển của các hải nữ đã đặt tên cho con đường. Thấy phao tewak cam nổi trên biển thì lắng nghe tiếng sumbisori nhé!' },
+    },
+  },
+  {
+    id: 'history-deep', curated: true, emoji: '🌋', color: '#6b4fd8', pose: 'explain', minutes: 300,
+    title: '화산섬과 역사 코스',
+    desc: '용암동굴에서 광해군의 포구, 항일 장터, 별방진, 땅끝 오름까지',
+    stops: ['manjanggul', 'haengwon', 'sehwa', 'byeolbangjin', 'jimibong'],
+    cur: {
+      ko: { chip: '화산섬과 역사', points: ['세계자연유산 용암동굴 만장굴', '광해군이 유배 와 닿은 행원 포구', '왜구를 막은 별방진과 지미봉 봉수대'], say: '화산이 만든 동굴부터, 바다를 지키던 성과 봉수대까지. 이 바다에 쌓인 시간을 따라가 볼까요?' },
+      en: { chip: 'Volcano & history', points: ['Manjanggul, a World Heritage lava tube', 'Haengwon port, where exiled King Gwanghaegun landed', 'Byeolbangjin fort and the Jimibong beacon'], say: 'From a cave the volcano made to the forts and beacons that guarded this sea — shall we follow the layers of time?' },
+      zh: { chip: '火山岛与历史', points: ['世界自然遗产熔岩洞窟万丈窟', '光海君流放登岸的杏源浦口', '抵御倭寇的别防镇与地尾峰烽燧'], say: '从火山造出的洞窟，到守护大海的城池和烽燧台，一起追寻这片海积累的时光吧？' },
+      ja: { chip: '火山島と歴史', points: ['世界自然遺産の溶岩洞窟・万丈窟', '流刑の光海君が着いた杏源の港', '倭寇を防いだ別防鎮と地尾峰の烽燧'], say: '火山がつくった洞窟から、海を守った城と烽火台まで。この海に積もった時間をたどってみましょうか？' },
+      vi: { chip: 'Đảo núi lửa & lịch sử', points: ['Manjanggul, hang dung nham Di sản Thế giới', 'Bến Haengwon, nơi vua Gwanghaegun bị đày cập bến', 'Thành Byeolbangjin và đài lửa trên Jimibong'], say: 'Từ hang động do núi lửa tạo nên đến thành lũy và đài lửa canh giữ biển — cùng lần theo những lớp thời gian nhé?' },
+    },
+  },
+);
+
+// ── 코스 대표 사진 (명소 id → 그 명소의 사진을 홈 '추천 코스' 카드에 크게 씀) ──
+// 명소 사진(image)을 넣으면 카드에 나옴. 사진이 없으면 이모지 카드로 보임
+const COURSE_COVER = { full: 'sehwa', west: 'sehwa', east: 'byeolbangjin', kids: 'museum', haenyeo: 'museum', 'history-deep': 'byeolbangjin' };
+window.COURSES.forEach((c) => { c.cover = c.cover || COURSE_COVER[c.id]; });
+
+// ── 편의시설 (지도 레이어) ──
+// ⚠️ 예시 데이터입니다. 실제 화장실·주차장 위치와 무장애 길은 현장·제주시 자료로 확인한 뒤 바꾸세요.
+// · parking.busy: 혼잡도 예측을 조금 더/덜 붐비게 (-1 ~ +1). 실시간 정보를 연결하려면 app.js 의 parkingLevel 만 바꾸면 됨
+window.FACILITIES = {
+  toilets: [
+    { id: 'wc-gimnyeong', lat: 33.5572, lng: 126.7600, access: true, ko: '김녕해수욕장 화장실', en: 'Gimnyeong Beach restroom', zh: '金宁海水浴场洗手间', ja: '金寧海水浴場のトイレ', vi: 'Nhà vệ sinh bãi biển Gimnyeong' },
+    { id: 'wc-woljeong', lat: 33.5558, lng: 126.7965, access: false, ko: '월정리해변 공중화장실', en: 'Woljeong-ri Beach restroom', zh: '月汀里海边公共厕所', ja: '月汀里ビーチの公衆トイレ', vi: 'Nhà vệ sinh bãi biển Woljeong-ri' },
+    { id: 'wc-museum', lat: 33.5241, lng: 126.8633, access: true, ko: '해녀박물관 화장실', en: 'Haenyeo Museum restroom', zh: '海女博物馆洗手间', ja: '海女博物館のトイレ', vi: 'Nhà vệ sinh Bảo tàng Hải nữ' },
+    { id: 'wc-hado', lat: 33.5145, lng: 126.8985, access: false, ko: '하도해변 공중화장실', en: 'Hado Beach restroom', zh: '下道海边公共厕所', ja: '下道ビーチの公衆トイレ', vi: 'Nhà vệ sinh bãi biển Hado' },
+    { id: 'wc-jimi', lat: 33.4995, lng: 126.8925, access: false, ko: '지미봉 입구 화장실', en: 'Jimibong trailhead restroom', zh: '地尾峰入口洗手间', ja: '地尾峰登山口のトイレ', vi: 'Nhà vệ sinh lối lên Jimibong' },
+  ],
+  parking: [
+    { id: 'p-gimnyeong', lat: 33.5568, lng: 126.7605, busy: 0.2, ko: '김녕해수욕장 주차장', en: 'Gimnyeong Beach parking', zh: '金宁海水浴场停车场', ja: '金寧海水浴場の駐車場', vi: 'Bãi đỗ xe bãi biển Gimnyeong' },
+    { id: 'p-woljeong', lat: 33.5555, lng: 126.7950, busy: 0.8, ko: '월정리해변 공영주차장', en: 'Woljeong-ri public parking', zh: '月汀里公共停车场', ja: '月汀里の公営駐車場', vi: 'Bãi đỗ xe công cộng Woljeong-ri' },
+    { id: 'p-museum', lat: 33.5236, lng: 126.8622, busy: 0.1, ko: '해녀박물관 주차장', en: 'Haenyeo Museum parking', zh: '海女博物馆停车场', ja: '海女博物館の駐車場', vi: 'Bãi đỗ xe Bảo tàng Hải nữ' },
+    { id: 'p-jimi', lat: 33.4998, lng: 126.8918, busy: -0.3, ko: '지미봉 입구 주차 공간', en: 'Jimibong trailhead parking', zh: '地尾峰入口停车处', ja: '地尾峰登山口の駐車スペース', vi: 'Chỗ đỗ xe lối lên Jimibong' },
+  ],
+  // 무장애 길: 턱·계단이 적은 길 (예시)
+  paths: [
+    { id: 'bf-sehwa', ko: '세화해변 ~ 해녀박물관 해안길', en: 'Sehwa Beach – Haenyeo Museum shore path', zh: '细花海边～海女博物馆海岸路', ja: '細花ビーチ〜海女博物館の海岸道', vi: 'Đường biển Sehwa – Bảo tàng Hải nữ',
+      pts: [[33.5254, 126.8597], [33.5250, 126.8612], [33.52428, 126.86291]] },
+    { id: 'bf-woljeong', ko: '월정리해변 산책로', en: 'Woljeong-ri beach promenade', zh: '月汀里海边步道', ja: '月汀里ビーチの遊歩道', vi: 'Đường dạo bãi biển Woljeong-ri',
+      pts: [[33.5566, 126.7935], [33.5563, 126.7958], [33.5560, 126.7980]] },
+  ],
+};
+
+// ── 체험 & 로컬 맛집·카페 ──
+// ⚠️ 예시 데이터입니다 (가게 이름·메뉴·시간 모두). 실제 운영 중인 곳의 정보로 바꾸세요.
+// · slots: 오늘 체험 시작 시각 · booking: reserve 예약 필수 | walkin 현장 접수 | both 둘 다 · closed: 쉬는 요일 (0=일 … 6=토)
+// · hours: [여는 시각, 닫는 시각]
+window.LOCAL = {
+  experiences: [
+    { id: 'exp-tewak', emoji: '🟠', lat: 33.5246, lng: 126.8640, duration: 40, slots: ['10:30', '14:00'], booking: 'both', closed: [1],
+      ko: { name: '미니 테왁 만들기', desc: '해녀의 부표 테왁을 작은 열쇠고리로 만들어요' },
+      en: { name: 'Mini tewak craft', desc: 'Make a key ring shaped like a haenyeo’s tewak float' },
+      zh: { name: '迷你浮球“特瓦克”制作', desc: '把海女的浮球做成小钥匙扣' },
+      ja: { name: 'ミニ・テワク作り', desc: '海女の浮き「テワク」を小さなキーホルダーに' },
+      vi: { name: 'Làm phao tewak mini', desc: 'Làm móc khóa hình phao tewak của hải nữ' } },
+    { id: 'exp-sup', emoji: '🏄', lat: 33.5575, lng: 126.7610, duration: 60, slots: ['10:00', '13:00', '16:00'], booking: 'reserve', closed: [],
+      ko: { name: '김녕 바다 패들보드', desc: '얕고 맑은 김녕 바다에서 강사와 함께 타는 패들보드' },
+      en: { name: 'Gimnyeong paddleboarding', desc: 'Stand-up paddleboarding with an instructor on the clear, shallow Gimnyeong sea' },
+      zh: { name: '金宁海上桨板', desc: '在清澈的浅海上跟着教练玩桨板' },
+      ja: { name: '金寧の海でパドルボード', desc: '浅く澄んだ金寧の海でインストラクターと楽しむSUP' },
+      vi: { name: 'Chèo ván đứng ở Gimnyeong', desc: 'Chèo ván đứng cùng huấn luyện viên trên biển Gimnyeong nông và trong' } },
+    { id: 'exp-bike', emoji: '🚲', lat: 33.5560, lng: 126.7945, duration: 120, slots: ['09:00', '13:00'], booking: 'walkin', closed: [],
+      ko: { name: '해안로 자전거 빌리기', desc: '월정리에서 빌려 세화까지 바닷바람 맞으며 달리기' },
+      en: { name: 'Coastal-road bike rental', desc: 'Rent in Woljeong-ri and ride the sea breeze to Sehwa' },
+      zh: { name: '海岸路自行车租赁', desc: '在月汀里租车，吹着海风骑到细花' },
+      ja: { name: '海岸路レンタサイクル', desc: '月汀里で借りて、海風を受けながら細花まで' },
+      vi: { name: 'Thuê xe đạp đường ven biển', desc: 'Thuê ở Woljeong-ri, đạp xe đón gió biển tới Sehwa' } },
+  ],
+  food: [
+    { id: 'food-jeonbok', type: 'food', emoji: '🐚', lat: 33.5260, lng: 126.8590, hours: ['09:00', '19:00'], closed: [],
+      ko: { name: '해녀의 집 전복죽', menu: '전복죽 · 성게미역국' }, en: { name: 'Haenyeo house abalone porridge', menu: 'Abalone porridge · sea-urchin seaweed soup' },
+      zh: { name: '海女之家鲍鱼粥', menu: '鲍鱼粥 · 海胆海带汤' }, ja: { name: '海女の家のアワビ粥', menu: 'アワビ粥 · ウニわかめスープ' }, vi: { name: 'Cháo bào ngư nhà hải nữ', menu: 'Cháo bào ngư · canh rong biển nhím biển' } },
+    { id: 'food-market', type: 'food', emoji: '🧺', lat: 33.5250, lng: 126.8580, hours: ['08:00', '14:00'], closed: [],
+      ko: { name: '세화오일장 먹거리', menu: '빙떡 · 호떡 · 해산물 (장날만)' }, en: { name: 'Sehwa market stalls', menu: 'Bingtteok · hotteok · seafood (market days only)' },
+      zh: { name: '细花五日集市小吃', menu: '冰饼 · 糖饼 · 海鲜（仅赶集日）' }, ja: { name: '細花五日市の屋台', menu: 'ピントック · ホットク · 海産物（市の日のみ）' }, vi: { name: 'Quầy ăn chợ phiên Sehwa', menu: 'Bánh bingtteok · hotteok · hải sản (chỉ ngày phiên chợ)' } },
+    { id: 'cafe-woljeong', type: 'cafe', emoji: '☕', lat: 33.5565, lng: 126.7950, hours: ['10:00', '20:00'], closed: [],
+      ko: { name: '월정 바다 카페', menu: '구좌 당근 주스 · 바다 라떼' }, en: { name: 'Woljeong seaside café', menu: 'Gujwa carrot juice · ocean latte' },
+      zh: { name: '月汀海边咖啡馆', menu: '旧左胡萝卜汁 · 大海拿铁' }, ja: { name: '月汀の海辺カフェ', menu: '旧左にんじんジュース · 海のラテ' }, vi: { name: 'Cà phê biển Woljeong', menu: 'Nước ép cà rốt Gujwa · latte biển' } },
+    { id: 'cafe-pyeongdae', type: 'cafe', emoji: '🥕', lat: 33.5340, lng: 126.8365, hours: ['10:00', '18:00'], closed: [3],
+      ko: { name: '평대 당근 카페', menu: '당근 케이크 · 당근 주스' }, en: { name: 'Pyeongdae carrot café', menu: 'Carrot cake · carrot juice' },
+      zh: { name: '坪岱胡萝卜咖啡馆', menu: '胡萝卜蛋糕 · 胡萝卜汁' }, ja: { name: '坪岱にんじんカフェ', menu: 'キャロットケーキ · にんじんジュース' }, vi: { name: 'Cà phê cà rốt Pyeongdae', menu: 'Bánh cà rốt · nước ép cà rốt' } },
+    { id: 'food-jongdal', type: 'food', emoji: '🐟', lat: 33.4960, lng: 126.9085, hours: ['11:00', '20:00'], closed: [2],
+      ko: { name: '종달리 바당 식당', menu: '고등어구이 · 갈치조림' }, en: { name: 'Jongdal-ri seaside diner', menu: 'Grilled mackerel · braised hairtail' },
+      zh: { name: '终达里海边食堂', menu: '烤青花鱼 · 炖带鱼' }, ja: { name: '終達里の海辺食堂', menu: 'サバ焼き · タチウオの煮付け' }, vi: { name: 'Quán biển Jongdal-ri', menu: 'Cá thu nướng · cá hố kho' } },
+  ],
+};
+
+// ── 히든 스팟 (숨은 포토존) — 사람 많은 곳을 피해 한적한 곳으로 발길을 나누는 미션 ──
+// · 지도에는 '?' 자물쇠로 숨겨져 있다가, radius(m) 안에 들어가거나 지도 레이어 창의 [히든 스팟 발견 테스트]로 열림
+// ⚠️ 예시 장소이며 좌표는 대략입니다. 현장에서 실제로 한적하고 사진 찍기 좋은 곳을 골라 바꾸세요.
+window.HIDDEN_SPOTS = [
+  {
+    id: 'hidden-windmill', emoji: '🌬️', lat: 33.5505, lng: 126.8110, radius: 40, points: 200,
+    ko: { name: '풍차 아래 바람 언덕', hint: '행원과 평대 사이, 풍력발전기가 바다에 가장 가까이 선 곳', story: '커다란 날개가 머리 위로 지나가는 소리가 들려요. 풍차와 바다를 한 장에 담아 보세요.' },
+    en: { name: 'Windy Hill under the Turbines', hint: 'Between Haengwon and Pyeongdae, where a turbine stands closest to the sea', story: 'You can hear the huge blades sweep overhead. Fit the turbine and the sea in one frame.' },
+    zh: { name: '风车下的风之丘', hint: '杏源和坪岱之间，风力发电机离海最近的地方', story: '能听到巨大的叶片从头顶划过的声音。把风车和大海拍进同一张照片吧。' },
+    ja: { name: '風車の下の風の丘', hint: '杏源と坪岱の間、風車がいちばん海に近く立つ場所', story: '大きな羽根が頭の上を通る音が聞こえます。風車と海を一枚に収めてみて。' },
+    vi: { name: 'Đồi gió dưới cối xoay', hint: 'Giữa Haengwon và Pyeongdae, nơi cối điện gió đứng sát biển nhất', story: 'Bạn nghe được tiếng cánh quạt khổng lồ lướt qua đầu. Hãy chụp cối gió và biển trong cùng một khung hình.' },
+  },
+  {
+    id: 'hidden-reeds', emoji: '🌾', lat: 33.4975, lng: 126.9045, radius: 40, points: 200,
+    ko: { name: '종달리 갈대 너머 지미봉', hint: '종달리 바닷가 습지, 갈대 사이로 지미봉이 보이는 자리', story: '가을이면 은빛 갈대가 바람에 눕고, 그 너머로 지미봉이 솟아 있어요. 해 질 녘이 가장 고와요.' },
+    en: { name: 'Jimibong beyond the Jongdal Reeds', hint: 'The wetland by Jongdal-ri shore, where Jimibong rises above the reeds', story: 'In autumn silver reeds bow in the wind with Jimibong rising behind. Loveliest at sunset.' },
+    zh: { name: '终达里芦苇后的地尾峰', hint: '终达里海边湿地，从芦苇间望见地尾峰的地方', story: '秋天银色的芦苇随风低伏，后面耸立着地尾峰。傍晚最美。' },
+    ja: { name: '終達里の葦の向こうの地尾峰', hint: '終達里の海辺の湿地、葦の間から地尾峰が見える場所', story: '秋には銀色の葦が風になびき、その向こうに地尾峰がそびえます。夕暮れがいちばんきれい。' },
+    vi: { name: 'Jimibong sau rặng lau Jongdal', hint: 'Vùng đất ngập nước ven biển Jongdal-ri, nơi thấy Jimibong qua rặng lau', story: 'Mùa thu, lau bạc rạp mình trong gió, phía sau là Jimibong sừng sững. Đẹp nhất lúc hoàng hôn.' },
+  },
+];
+
+// ── 해녀 삼춘의 이야기 (오디오북) ──
+// ⚠️ 실존 인물의 인터뷰가 아니라, 해녀 문화 자료를 바탕으로 재구성한 '가상의 이야기'입니다 (화면에도 표시).
+//    실제 해녀 삼춘 인터뷰를 녹음하게 되면 이 글과 목소리를 바꾸세요.
+window.SAMCHUN = [
+  {
+    id: 'sanggun', emoji: '🤿', tagKind: 'heritage',
+    ko: { name: '상군 해녀 삼춘', tag: '유네스코 인류무형문화유산 · 제주해녀문화', quote: '바당은 욕심 내민 안 되여. 숨 한 번만큼만 가져오는 거주.',
+      story: '해녀는 실력에 따라 상군, 중군, 하군으로 나뉘어요. 상군은 깊은 바다까지 들어가 숨을 오래 참는 사람이지요. 그래도 아무리 잘하는 해녀도 숨이 다하면 올라와야 해요. 욕심을 부려 숨을 넘기면 바다에서 못 나오니까요. 그래서 우리는 숨 한 번만큼만 바다에서 얻는다고 말해요.' },
+    en: { name: 'The Master Diver', tag: 'UNESCO Intangible Heritage · Jeju Haenyeo culture', quote: 'Never be greedy at sea. Take only what one breath allows.',
+      story: 'Haenyeo are ranked sanggun, junggun and hagun by skill. A sanggun dives deepest and holds her breath longest. Yet even the best diver must surface when her breath runs out — push past it and the sea won’t let you go. So we say: take from the sea only as much as one breath allows.' },
+    zh: { name: '上军海女长辈', tag: '联合国教科文组织人类非物质文化遗产 · 济州海女文化', quote: '在海里不能贪心，只取一口气能取的。',
+      story: '海女按本事分为上军、中军、下军。上军能潜到最深、憋气最久。可再厉害的海女，气用完了也得上来。贪心多待，就出不了海了。所以我们说，在海里只取一口气能取到的东西。' },
+    ja: { name: '上軍の海女のおばあさん', tag: 'ユネスコ無形文化遺産 · 済州海女文化', quote: '海で欲張っちゃいけないよ。ひと息の分だけもらうのさ。',
+      story: '海女は腕前によって上軍・中軍・下軍に分かれます。上軍はいちばん深く潜り、いちばん長く息をこらえる人。でもどんなに上手な海女でも、息が尽きたら上がらなきゃいけません。欲張って息を越えたら、海から戻れなくなるからね。だから私たちは、ひと息の分だけ海からもらうと言うんです。' },
+    vi: { name: 'Bà hải nữ thượng quân', tag: 'Di sản phi vật thể UNESCO · Văn hóa hải nữ Jeju', quote: 'Ở biển không được tham. Chỉ lấy bằng một hơi thở thôi.',
+      story: 'Hải nữ chia thành thượng quân, trung quân, hạ quân theo tay nghề. Thượng quân lặn sâu nhất, nín thở lâu nhất. Nhưng dù giỏi đến đâu, hết hơi là phải ngoi lên. Tham mà quá hơi thì biển không trả mình về. Nên chúng tôi nói: chỉ lấy từ biển bằng một hơi thở thôi.' },
+  },
+  {
+    id: 'bulteok', emoji: '🔥', tagKind: 'life',
+    ko: { name: '불턱에서 배운 삼춘', tag: '해녀 공동체 · 불턱', quote: '물질은 불턱에서 배왔주. 선배 말 한마디가 목숨이었어.',
+      story: '어릴 때 처음 바다에 나가면 불턱에서 언니들 이야기를 들었어요. 오늘은 어느 바다밭에 전복이 많은지, 어느 여 근처는 물살이 센지. 불을 쬐며 몸을 녹이는 동안 그런 이야기가 오갔지요. 불턱은 우리 해녀들의 학교이자 마을 회의장이었어요.' },
+    en: { name: 'The Diver Taught at the Bulteok', tag: 'Haenyeo community · Bulteok', quote: 'I learned to dive at the bulteok. One word from an elder could save your life.',
+      story: 'When I first went to sea as a girl, I listened to the older divers at the bulteok — which sea field had abalone today, which rocks had strong currents. Those stories passed around while we warmed ourselves by the fire. The bulteok was our school and our village meeting hall.' },
+    zh: { name: '在不特学艺的长辈', tag: '海女共同体 · 不特', quote: '下海的本事是在不特学的，前辈一句话就是一条命。',
+      story: '小时候第一次下海，就在不特听姐姐们讲话：今天哪片海田鲍鱼多，哪块礁石附近水流急。大家围着火取暖时，这些话就传开了。不特是我们海女的学校，也是村里的会议场。' },
+    ja: { name: 'プルトクで学んだおばあさん', tag: '海女の共同体 · プルトク', quote: '海の仕事はプルトクで覚えた。先輩のひと言が命綱だったよ。',
+      story: '小さい頃はじめて海に出たとき、プルトクで先輩たちの話を聞きました。今日はどの海の畑にアワビが多いか、どの岩のそばは潮が速いか。火にあたって体を温めながら、そんな話が行き交ったものです。プルトクは私たち海女の学校で、村の会議場でもありました。' },
+    vi: { name: 'Bà học nghề ở bulteok', tag: 'Cộng đồng hải nữ · Bulteok', quote: 'Nghề lặn tôi học ở bulteok. Một lời của người đi trước là cả mạng sống.',
+      story: 'Lần đầu ra biển hồi nhỏ, tôi ngồi ở bulteok nghe các chị kể: hôm nay ruộng biển nào nhiều bào ngư, mỏm đá nào nước xiết. Vừa sưởi lửa cho ấm người, chuyện vừa truyền tai nhau. Bulteok là trường học và cũng là nơi họp làng của hải nữ chúng tôi.' },
+  },
+  {
+    id: 'sumbi', emoji: '🫧', tagKind: 'heritage',
+    ko: { name: '숨비소리 내는 삼춘', tag: '해녀의 소리 · 숨비소리', quote: '호오이— 그 소리 나믄 살아서 올라온 거라.',
+      story: '물속에서 숨을 참다가 물 위로 올라오면, 참았던 숨을 한꺼번에 내쉬어요. 그때 휘파람 같은 소리가 나는데 그게 숨비소리예요. 바다 위에서 그 소리가 들리면 옆의 해녀들도 아, 저 사람 무사히 올라왔구나 하고 안심하지요. 테왁은 우리가 어디 있는지 알려 주는 표시였고요.' },
+    en: { name: 'The Sumbisori Whistle', tag: 'Voice of the haenyeo · Sumbisori', quote: 'Hoo-ee— when you hear that, she’s come up alive.',
+      story: 'After holding our breath underwater, we surface and let it all out at once. It makes a whistling sound — that’s sumbisori. When the others hear it across the water they know you’re safe. And the orange tewak float showed everyone where each of us was.' },
+    zh: { name: '发出“嘘比声”的长辈', tag: '海女之声 · 嘘比声', quote: '呼——听到这个声音，就是活着上来了。',
+      story: '在水里憋着气，浮出水面时一口气全吐出来，会发出像口哨一样的声音，那就是“嘘比声”。海面上听到这声音，旁边的海女就放心了：她平安上来了。浮球“特瓦克”也是告诉大家我们在哪里的标记。' },
+    ja: { name: 'スムビソリのおばあさん', tag: '海女の声 · スムビソリ', quote: 'ホーイ——その音がしたら、生きて上がってきたってことさ。',
+      story: '水の中で息をこらえて、水面に上がったら一気に吐き出します。そのとき口笛のような音が出る、それがスムビソリです。海の上でその音が聞こえると、そばの海女たちも「無事に上がってきた」と安心するんです。テワクは、私たちがどこにいるかを知らせる目印でもありました。' },
+    vi: { name: 'Bà và tiếng sumbisori', tag: 'Tiếng của hải nữ · Sumbisori', quote: 'Hoo-ii— nghe tiếng ấy là người đã ngoi lên còn sống.',
+      story: 'Nín thở dưới nước, ngoi lên mặt biển là thở ra một hơi dài. Lúc ấy phát ra tiếng như huýt sáo — đó là sumbisori. Nghe tiếng ấy trên mặt nước, các hải nữ bên cạnh mới yên tâm: chị ấy lên an toàn rồi. Còn phao tewak là dấu cho mọi người biết mình đang ở đâu.' },
+  },
+];
+
+// GPS 스탬프 투어
+// · spots: 스탬프를 찍는 명소 id (SPOTS 의 id). 이 순서대로 스탬프북에 놓임
+// · radius: 이 거리(m) 안에 들어오면 자동으로 스탬프. GPS 오차가 maxAccuracy(m)보다 크면 기다림
+//   해변·오름처럼 넓은 곳이 많아서 숨비소리길(20m)보다 넓게 잡음
+// · rewards: 다 모으면 주는 쿠폰. 가게 이름·혜택 글자는 js/i18n.js 의 reward.<id>.* 에 있음
+//   ⚠️ 지금 가게 이름·혜택은 예시입니다. 실제 제휴 가게와 혜택을 정한 뒤 바꾸세요.
+//   ⚠️ 명소 좌표가 대략이라 판정이 어긋날 수 있습니다. 현장에서 좌표를 고친 뒤 운영하세요.
+window.STAMP_TOUR = {
+  radius: 80,
+  maxAccuracy: 60,
+  spots: ['gimnyeong', 'woljeong', 'sehwa', 'museum', 'byeolbangjin', 'jimibong'],
+  couponDays: 30,
+  rewards: [
+    { id: 'cafe', emoji: '☕', color: '#1f7fb3' },
+    { id: 'omegi', emoji: '🥕', color: '#e0559b' },
+    { id: 'gyul', emoji: '🍊', color: '#f08a24' },
+  ],
+};
+
+// 숨비해안로 퀴즈 (명소마다 O/X 1개)
+// · answer: 'O' 또는 'X' · points: 맞히면 주는 포인트 (퀴즈마다 한 번만)
+// ⚠️ 공식 안내·언론 기사를 바탕으로 쓴 초안입니다. 운영 전에 한 번 더 확인하세요.
+window.QUIZZES = [
+  {
+    id: 'q-road', spot: 'gimnyeong', answer: 'O', points: 100,
+    ko: { hook: '이 길의 이름', q: '숨비해안로라는 이름은 해녀가 물 위로 올라와 숨을 내쉬는 소리, 숨비소리에서 왔다.',
+      story: '정답이에요! 숨비해안로는 해녀의 \'숨비\'와 해안로를 합친 이름이에요. 2025년 11월, 국토교통부가 처음 뽑은 \'대한민국 관광도로\' 여섯 곳 가운데 하나가 되었답니다.' },
+    en: { hook: 'Where the name comes from', q: 'The Sumbi Coastal Road is named after sumbisori, the sound a haenyeo makes when she surfaces and breathes out.',
+      story: 'Correct! The name joins the haenyeo’s “sumbi” with “coastal road”. In November 2025 it became one of the first six roads named a Korea Tourism Road by the Ministry of Land.' },
+    zh: { hook: '这条路的名字', q: '“Sumbi海岸路”的名字来自海女浮出水面呼气时发出的声音——Sumbi声。',
+      story: '答对了！这个名字把海女的“Sumbi”和“海岸路”合在了一起。2025年11月，它成为韩国国土交通部首批选定的六条“大韩民国观光道路”之一。' },
+    ja: { hook: 'この道の名前', q: 'スムビ海岸路という名前は、海女が水面に上がって息を吐く音「スムビソリ」から来ている。',
+      story: '正解！海女の「スムビ」と「海岸路」を合わせた名前です。2025年11月、国土交通部が初めて選んだ「大韓民国観光道路」6か所のひとつになりました。' },
+    vi: { hook: 'Tên của con đường', q: 'Tên Đường ven biển Sumbi bắt nguồn từ sumbisori — tiếng thở ra của hải nữ khi ngoi lên mặt nước.',
+      story: 'Chính xác! Tên đường ghép chữ "sumbi" của hải nữ với "đường ven biển". Tháng 11/2025, đây là một trong sáu con đường đầu tiên được Bộ Đất đai Hàn Quốc chọn làm "Đường du lịch Hàn Quốc".' },
+  },
+  {
+    id: 'q-museum', spot: 'sehwa', answer: 'O', points: 100,
+    ko: { hook: '해녀들이 일어선 날', q: '1932년 해녀항일운동은 세화 장날에 하도리 해녀들의 시위로 시작되었다.',
+      story: '정답이에요! 1932년 1월 7일 세화 장날, 하도리 해녀 300여 명이 일제의 수탈에 맞서 첫 시위를 벌였어요. 해녀어업조합이 해녀들의 몫을 빼앗는 기관이 되어 버렸기 때문이에요. 해녀박물관 입구의 기념탑이 바로 그 해녀들을 기려요.' },
+    en: { hook: 'The day the divers rose up', q: 'The 1932 Haenyeo Anti-Japanese Movement began with a protest by Hado divers on Sehwa market day.',
+      story: 'Correct! On 7 January 1932, Sehwa market day, about 300 Hado-ri divers held the first protest against colonial exploitation — the divers’ fishing cooperative had become a tool for taking their earnings. The memorial at the Haenyeo Museum entrance honours them.' },
+    zh: { hook: '海女们站起来的那一天', q: '1932年海女抗日运动，是从细花赶集日下道里海女的示威开始的。',
+      story: '答对了！1932年1月7日细花赶集日，下道里300多名海女为反抗日本的掠夺举行了第一次示威。因为海女渔业组合变成了夺走海女收入的机构。海女博物馆入口的纪念塔就是为纪念她们而建的。' },
+    ja: { hook: '海女たちが立ち上がった日', q: '1932年の海女抗日運動は、細花の市の日に下道里の海女たちのデモから始まった。',
+      story: '正解！1932年1月7日、細花の市の日に、下道里の海女300人余りが日本の収奪に抗して最初のデモを行いました。海女漁業組合が海女の取り分を奪う機関になってしまったからです。海女博物館入口の記念塔は、その海女たちをたたえています。' },
+    vi: { hook: 'Ngày các hải nữ đứng lên', q: 'Phong trào kháng Nhật của hải nữ năm 1932 bắt đầu bằng cuộc biểu tình của hải nữ Hado vào ngày chợ Sehwa.',
+      story: 'Chính xác! Ngày 7/1/1932, phiên chợ Sehwa, khoảng 300 hải nữ làng Hado đã biểu tình lần đầu chống sự bóc lột của Nhật, vì hợp tác xã hải nữ đã thành công cụ tước đoạt thu nhập của họ. Tháp tưởng niệm ở lối vào Bảo tàng Hải nữ tôn vinh các bà.' },
+  },
+  {
+    id: 'q-byeolbang', spot: 'byeolbangjin', answer: 'O', points: 100,
+    ko: { hook: '하도리의 옛 이름', q: '별방진은 조선 중종 때 왜구를 막으려고 쌓은 성이다.',
+      story: '맞아요! 1510년(중종 5년) 제주목사 장림이 우도 근처에 자주 나타나던 왜구를 막으려고 김녕에 있던 방호소를 이곳으로 옮겨 쌓았어요. 별방은 하도리의 옛 이름이랍니다.' },
+    en: { hook: 'Hado’s old name', q: 'Byeolbangjin was built in the reign of King Jungjong of Joseon to keep out Japanese pirates.',
+      story: 'True! In 1510, Jeju governor Jang Rim moved the Gimnyeong garrison here to stop pirates who kept appearing near Udo. “Byeolbang” is the old name of Hado-ri.' },
+    zh: { hook: '下道里的旧名', q: '别防镇是朝鲜中宗时期为抵御倭寇而修筑的城。',
+      story: '答对了！1510年（中宗五年），济州牧使张林为抵御常在牛岛附近出没的倭寇，把金宁的防护所迁到这里修筑。“别防”就是下道里的旧名。' },
+    ja: { hook: '下道里の昔の名前', q: '別防鎮は朝鮮の中宗の時代、倭寇を防ぐために築かれた城である。',
+      story: 'その通り！1510年（中宗5年）、済州牧使の張林が牛島近くにたびたび現れる倭寇を防ぐため、金寧の防護所をここへ移して築きました。「別防」は下道里の昔の名前です。' },
+    vi: { hook: 'Tên xưa của Hado', q: 'Byeolbangjin được xây dưới thời vua Jungjong triều Joseon để ngăn cướp biển Nhật.',
+      story: 'Đúng rồi! Năm 1510, mục sứ Jeju Jang Rim dời đồn phòng thủ Gimnyeong về đây để chặn cướp biển hay xuất hiện gần đảo Udo. "Byeolbang" là tên xưa của làng Hado.' },
+  },
+  {
+    id: 'q-tokki', spot: 'tokkiseom', answer: 'X', points: 100,
+    ko: { hook: '토끼는 어디에?', q: '토끼섬이라는 이름은 섬에 산토끼가 많이 살아서 붙었다.',
+      story: '아쉽지만 틀렸어요! 여름에 문주란 꽃이 섬을 하얗게 덮으면 멀리서 하얀 토끼처럼 보여서 토끼섬이라고 불러요. 우리나라 유일의 문주란 자생지라 천연기념물로 보호받아요.' },
+    en: { hook: 'Where are the rabbits?', q: 'Tokkiseom (Rabbit Island) got its name because many wild rabbits live there.',
+      story: 'Not quite! In summer, white crinum lilies cover the island, and from afar it looks like a white rabbit. It is Korea’s only native crinum-lily habitat and a protected natural monument.' },
+    zh: { hook: '兔子在哪里？', q: '兔子岛的名字是因为岛上住着很多野兔。',
+      story: '可惜答错了！夏天文殊兰的白花盖满小岛，远远望去像一只白兔，所以叫兔子岛。这里是韩国唯一的文殊兰自生地，被列为天然纪念物。' },
+    ja: { hook: 'ウサギはどこ？', q: 'トッキ島（ウサギ島）という名前は、島に野ウサギがたくさん住んでいるからついた。',
+      story: '残念、違います！夏にハマユウ（文珠蘭）の白い花が島をおおうと、遠くから白いウサギのように見えるのでこう呼ばれます。韓国で唯一の自生地として天然記念物に指定されています。' },
+    vi: { hook: 'Thỏ ở đâu?', q: 'Đảo Thỏ (Tokkiseom) có tên vì trên đảo có nhiều thỏ rừng.',
+      story: 'Tiếc quá, sai rồi! Mùa hè hoa náng trắng phủ kín đảo, nhìn từ xa giống một chú thỏ trắng nên gọi là Đảo Thỏ. Đây là nơi hoa náng mọc tự nhiên duy nhất ở Hàn Quốc, được bảo vệ là di tích thiên nhiên.' },
+  },
+  {
+    id: 'q-jimi', spot: 'jimibong', answer: 'O', points: 100,
+    ko: { hook: '섬의 꼬리', q: '지미봉의 \'지미\'는 제주 땅의 꼬리, 곧 섬의 동쪽 끝이라는 뜻으로 풀이한다.',
+      story: '정답이에요! 땅 지(地)에 꼬리 미(尾), 제주 섬의 끝자락에 있는 오름이라는 뜻이에요. 정상에 오르면 우도와 성산일출봉이 손에 잡힐 듯 보여요.' },
+    en: { hook: 'The island’s tail', q: 'The “jimi” in Jimibong is read as “the tail of the land” — the eastern end of Jeju.',
+      story: 'Correct! Ji (地, land) plus mi (尾, tail): an oreum at the tip of the island. From the top, Udo and Seongsan Ilchulbong look close enough to touch.' },
+    zh: { hook: '岛的尾巴', q: '地尾峰的“地尾”被解释为济州土地的尾巴，也就是岛的东端。',
+      story: '答对了！“地”是土地，“尾”是尾巴，意思是位于济州岛尽头的山丘。登上山顶，牛岛和城山日出峰近在眼前。' },
+    ja: { hook: '島のしっぽ', q: '地尾峰の「地尾」は、済州の地のしっぽ、つまり島の東の端という意味だとされる。',
+      story: '正解！「地」は土地、「尾」はしっぽ。済州島の端にあるオルムという意味です。頂上に登ると、牛島と城山日出峰が手に取るように見えます。' },
+    vi: { hook: 'Cái đuôi của đảo', q: 'Chữ "jimi" trong Jimibong được hiểu là "đuôi của đất" — tức mũi phía đông của Jeju.',
+      story: 'Chính xác! Ji (地, đất) và mi (尾, đuôi): ngọn oreum ở chót đảo. Lên đỉnh, đảo Udo và Seongsan Ilchulbong như ở ngay trước mắt.' },
+  },
+  {
+    id: 'q-manjang', spot: 'manjanggul', answer: 'O', points: 100,
+    ko: { hook: '세계가 인정한 동굴', q: '만장굴은 유네스코 세계자연유산 \'제주 화산섬과 용암동굴\'에 들어 있다.',
+      story: '맞아요! 2007년 한라산, 성산일출봉과 함께 거문오름 용암동굴계가 세계자연유산이 되었고, 만장굴은 그 대표 동굴이에요. 공개 구간 끝에는 높이 약 7.6m의 용암석주가 있어요.' },
+    en: { hook: 'A cave the world recognises', q: 'Manjanggul is part of the UNESCO World Natural Heritage “Jeju Volcanic Island and Lava Tubes”.',
+      story: 'True! In 2007 the Geomunoreum lava tube system became World Natural Heritage along with Hallasan and Seongsan Ilchulbong, and Manjanggul is its best-known cave. At the end of the open section stands a lava column about 7.6 m tall.' },
+    zh: { hook: '世界认可的洞窟', q: '万丈窟属于联合国教科文组织世界自然遗产“济州火山岛和熔岩洞”。',
+      story: '答对了！2007年，拒文岳熔岩洞窟系与汉拿山、城山日出峰一起成为世界自然遗产，万丈窟是其中的代表洞窟。开放区段尽头有一根高约7.6米的熔岩石柱。' },
+    ja: { hook: '世界が認めた洞窟', q: '万丈窟はユネスコ世界自然遺産「済州火山島と溶岩洞窟群」に含まれている。',
+      story: 'その通り！2007年、漢拏山・城山日出峰とともに拒文オルム溶岩洞窟系が世界自然遺産になり、万丈窟はその代表的な洞窟です。公開区間の奥には高さ約7.6mの溶岩石柱があります。' },
+    vi: { hook: 'Hang động thế giới công nhận', q: 'Manjanggul thuộc Di sản Thiên nhiên Thế giới UNESCO "Đảo núi lửa và các ống dung nham Jeju".',
+      story: 'Đúng rồi! Năm 2007, hệ thống hang dung nham Geomunoreum cùng núi Hallasan và Seongsan Ilchulbong trở thành Di sản Thiên nhiên Thế giới; Manjanggul là hang tiêu biểu nhất. Cuối đoạn mở cửa có cột dung nham cao khoảng 7,6 m.' },
+  },
+];
+
+// 캐릭터 꾸미기 아이템 (포인트로 해금)
+// · slot: hat 모자 · bird 머리 위 새 · prop 소품   · price: 해금 포인트 (0 = 기본 제공)
+// · 그림은 app.js 의 CLOSET_SVG, 이름은 js/i18n.js 의 item.<id>
+// 해녀 물안경과 물구덕(바구니)을 더 싸게 — 해녀 마을 아이템을 먼저 모으도록
+window.CLOSET_ITEMS = [
+  { id: 'leaf', slot: 'hat', price: 0 },
+  { id: 'goggles', slot: 'hat', price: 100 },
+  { id: 'canola', slot: 'hat', price: 150 },
+  { id: 'camellia', slot: 'hat', price: 200 },
+  { id: 'sparrow', slot: 'bird', price: 0 },
+  { id: 'bulbul', slot: 'bird', price: 120 },
+  { id: 'whiteeye', slot: 'bird', price: 180 },
+  { id: 'nobird', slot: 'bird', price: 0 },
+  { id: 'noprop', slot: 'prop', price: 0 },
+  { id: 'mulgudeok', slot: 'prop', price: 150 },
+  { id: 'gyul', slot: 'prop', price: 200 },
+];
+// 포인트 얻는 곳: 퀴즈 정답(퀴즈마다 points) · 스탬프 하나당 아래 값 (한 번만)
+window.POINTS = { perStamp: 50 };
+
+// 이용 안내 (체험·맛집 탭 > 편의시설 아래) — 공식 사이트·언론 보도 기준, 바뀔 수 있으니 방문 전 확인
+window.INFO = [
+  { title: '숨비해안로', body: '김녕해수욕장 ~ 종달 두문포 교차로, 약 24.77km. 2025년 11월 국토교통부 \'대한민국 관광도로\'로 지정되었습니다. 전체는 차(약 1시간, 들르는 시간 빼고)나 자전거로, 마음에 드는 구간은 걸어서 둘러보세요.' },
+  { title: '해녀박물관', body: '관람 09:00~18:00 (매표 17:00까지). 매주 월요일·1월 1일·설날·추석 휴관. 어른 1,100원, 청소년 500원 (도외 개인 기준), 12세 이하·65세 이상 무료. 문의 064-782-9898.' },
+  { title: '세화오일장 · 만장굴', body: '세화민속오일시장은 날짜 끝자리가 5·0인 날 오전에 열립니다. 만장굴은 운영 시간·휴관일·관람료가 바뀔 수 있으니 제주 세계유산본부 누리집에서 확인하세요.' },
+  { title: '안전하게 달리기', body: '해안로는 차와 자전거, 걷는 사람이 함께 쓰는 길입니다. 갓길에 함부로 세우지 말고 주차장을 이용하세요. 바람이 센 날은 자전거가 밀릴 수 있습니다.' },
+  { title: '해녀 예절', body: '불턱과 탈의장은 지금도 해녀들의 일터입니다. 물질을 방해하지 말고, 해녀분을 찍을 때는 꼭 먼저 허락을 구하세요. 해산물 채취는 마을 어촌계 허가 없이 할 수 없습니다.' },
+];

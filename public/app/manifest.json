@@ -1,0 +1,19 @@
+{
+  "name": "구좌 숨비해안로 안내",
+  "short_name": "숨비해안로",
+  "description": "구좌 숨비해안로 안내 — 김녕해수욕장에서 종달리까지 24.77km 구좌 해안 관광도로의 음성 안내 · 지도 · 스탬프 투어",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./#/splash",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#8b4dff",
+  "categories": ["travel", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
