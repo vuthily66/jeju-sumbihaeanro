@@ -539,8 +539,260 @@
     google: '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z"/></svg>',
   };
 
+  // ── 제주도 지도 퍼즐 (인트로 미니게임, #/puzzle) ──────────────
+  // · 처음 들어올 때 로그인 → [퍼즐] → 홈. 맞추거나 건너뛰면 기억해서 다음부터는 바로 홈 (홈 위쪽 🧩 버튼으로 다시 하기)
+  // · 제주 해안선은 대략적인 위도·경도 점들을 매끈한 곡선으로 이은 SVG. 4개 권역 조각은 같은 섬 그림을 권역 모양으로 잘라 만듦
+  //   → 조각을 다 맞추면 빈틈 없이 원래 섬이 됨
+  // · 조각을 끌어다 정답 자리 30px 안에 놓으면 자석처럼 붙음 (소리·진동). 다 맞추면 숨비해안로가 주황 선으로 빛나며 확대됨
+  // · 처음 완성하면 Points.award('puzzle:jeju', 50) — 같은 기기에서 한 번만
+  const Puzzle = (() => {
+    const KEY = 'puzzle'; // 'cleared' | 'skipped'
+    const state = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+    const remember = (v) => { try { if (state() !== 'cleared') localStorage.setItem(KEY, v); } catch (e) {} };
+    const W = 340, H = 196, SNAP = 30, TRAY = 0.74; // 지도 크기(SVG 단위) · 붙는 거리(px) · 트레이에서 조각 크기
+    const P = ([lng, lat]) => [(lng - 126.13) * 400, (33.585 - lat) * 476]; // 위도 1도가 경도 1도보다 길어서 세로를 1.19배
+    // 제주 해안선 (서쪽 고산에서 시계 방향, 대략값)
+    const COAST = [[126.163, 33.300], [126.170, 33.362], [126.240, 33.412], [126.310, 33.452], [126.390, 33.482], [126.460, 33.508],
+      [126.530, 33.520], [126.620, 33.540], [126.670, 33.546], [126.760, 33.560], [126.800, 33.556], [126.860, 33.528], [126.900, 33.522],
+      [126.930, 33.474], [126.948, 33.458], [126.920, 33.430], [126.860, 33.330], [126.750, 33.272], [126.620, 33.240], [126.560, 33.238],
+      [126.450, 33.240], [126.350, 33.215], [126.270, 33.200], [126.200, 33.236]].map(P);
+    // 권역 경계 (위 → 아래). 조각처럼 보이게 살짝 굽힘
+    const WB = [[126.39, 33.62], [126.37, 33.42], [126.40, 33.36], [126.37, 33.30], [126.38, 33.10]].map(P);
+    const EB = [[126.72, 33.62], [126.70, 33.48], [126.74, 33.40], [126.71, 33.32], [126.73, 33.10]].map(P);
+    const MB = [[126.40, 33.36], [126.47, 33.385], [126.53, 33.352], [126.60, 33.392], [126.67, 33.368], [126.74, 33.40]].map(P);
+    const FAR_W = [-40, -40], FAR_SW = [-40, H + 40], FAR_E = [W + 40, -40], FAR_SE = [W + 40, H + 40];
+    const REGIONS = [
+      { id: 'north', color: '#8fb4ff', poly: [WB[0], WB[1], ...MB, EB[1], EB[0]] },
+      { id: 'south', color: '#ffb877', poly: [MB[0], WB[3], WB[4], EB[4], EB[3], ...MB.slice().reverse()] },
+      { id: 'west', color: '#7fd0a8', poly: [FAR_W, ...WB, FAR_SW] },
+      { id: 'east', color: '#c59bff', poly: [...EB, FAR_SE, FAR_E] },
+    ];
+    const f = (n) => n.toFixed(1);
+    // 점들을 지나는 매끈한 닫힌 곡선 (Catmull-Rom → 베지어)
+    function smooth(pts) {
+      const n = pts.length; let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+        d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+      }
+      return d + 'Z';
+    }
+    const COAST_D = smooth(COAST);
+    const polyStr = (pts) => pts.map((p) => p.map(f).join(',')).join(' ');
+    // 섬 안에서 그 권역의 가운데 (조각 이름표 · 트레이 자리 맞추기)
+    function centerOf(r) {
+      const inPoly = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+      let sx = 0, sy = 0, n = 0;
+      for (let x = 0; x < W; x += 4) for (let y = 0; y < H; y += 4) if (inPoly(x, y, COAST) && inPoly(x, y, r.poly)) { sx += x; sy += y; n++; }
+      return [sx / n, sy / n];
+    }
+    REGIONS.forEach((r) => { r.c = centerOf(r); });
+    // 숨비해안로: 전체 코스 명소를 서 → 동 순서로 이은 선
+    const route = () => {
+      const c = COURSES.find((x) => x.id === 'full');
+      return (c ? c.stops : []).map((id) => SPOTS.find((s) => s.id === id)).filter((s) => s && s.lat != null).map((s) => P([s.lng, s.lat]));
+    };
+
+    // ── 소리 (Web Audio, 파일 없이 짧은 음을 만들어 냄) ──
+    let ac = null;
+    const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; };
+    function tone(freq, at, dur = 0.14, type = 'sine', vol = 0.16) {
+      const a = audio(); if (!a) return;
+      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + at;
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    const sfx = {
+      pick: () => tone(520, 0, 0.07, 'triangle', 0.08),
+      snap: () => { tone(660, 0, 0.1); tone(990, 0.07, 0.16); buzz(25); },
+      miss: () => tone(220, 0, 0.12, 'triangle', 0.07),
+      win: () => { [523, 659, 784, 1047, 1319].forEach((fq, i) => tone(fq, i * 0.11, 0.3, 'sine', 0.14)); buzz([30, 60, 30, 60, 80]); },
+    };
+    function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+    // ── 화면 ──
+    const pieceSvg = (r, i) => `
+      <svg class="pz-piece" data-piece="${r.id}" viewBox="0 0 ${W} ${H}" style="--pc:${r.color};transform-origin:${f((r.c[0] / W) * 100)}% ${f((r.c[1] / H) * 100)}%" role="img" aria-label="${esc(t('pz.region.' + r.id))}">
+        <defs>
+          <clipPath id="pzr-${r.id}"><polygon points="${polyStr(r.poly)}"/></clipPath>
+          <clipPath id="pzc-${r.id}"><path d="${COAST_D}"/></clipPath>
+        </defs>
+        <g class="hit" clip-path="url(#pzr-${r.id})">
+          <path d="${COAST_D}" fill="${r.color}"/>
+          <path d="${COAST_D}" fill="url(#pz-dots-${i})" opacity=".5"/>
+          <path d="${COAST_D}" fill="none" stroke="#fff" stroke-width="2.4"/>
+        </g>
+        <g clip-path="url(#pzc-${r.id})" pointer-events="none"><polygon points="${polyStr(r.poly)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></g>
+        <pattern id="pz-dots-${i}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff"/></pattern>
+        <text x="${f(r.c[0])}" y="${f(r.c[1] + 4)}" text-anchor="middle" pointer-events="none">${esc(t('pz.region.' + r.id))}</text>
+      </svg>`;
+    function render() {
+      const r = route(), mid = r[Math.floor(r.length / 2)] || [W * 0.85, H * 0.2];
+      return `
+        <div class="screen puzzle">
+          <div class="pz-sea" aria-hidden="true"></div>
+          <header class="pz-top">
+            <span class="pz-title">🧩 ${esc(t('pz.title'))}</span>
+            <button class="pz-skip" data-action="pz-skip">${esc(t('pz.skip'))} ›</button>
+          </header>
+          <div class="pz-guide">
+            <span class="pz-face" aria-hidden="true">${guideSprite('welcome', { props: false })}</span>
+            <p class="pz-bubble" aria-live="polite">${esc(t('pz.start'))}</p>
+          </div>
+          <div class="pz-stage">
+            <div class="pz-board" id="pzBoard">
+              <svg class="pz-guide-map" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+                <path d="${COAST_D}" fill="rgba(255,255,255,.55)" stroke="#a35cff" stroke-width="1.6" stroke-dasharray="5 5"/>
+                ${REGIONS.map((x) => `<g clip-path="url(#pzg-${x.id})"><polygon points="${polyStr(x.poly)}" fill="none" stroke="#c9b6ef" stroke-width="1" stroke-dasharray="3 4"/></g>`).join('')}
+                <defs>${REGIONS.map((x) => `<clipPath id="pzg-${x.id}"><path d="${COAST_D}"/></clipPath>`).join('')}</defs>
+                <text class="pz-halla" x="${f(P([126.533, 33.362])[0])}" y="${f(P([126.533, 33.362])[1])}" text-anchor="middle">▲</text>
+              </svg>
+              ${REGIONS.map(pieceSvg).join('')}
+              <svg class="pz-route" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+                <polyline class="glow" points="${polyStr(r)}"/>
+                <polyline class="line" points="${polyStr(r)}" pathLength="1"/>
+                ${r.map((p) => `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="1.6"/>`).join('')}
+                <text x="${f(mid[0])}" y="${f(mid[1] - 9)}" text-anchor="middle">${esc(t('pz.route'))}</text>
+              </svg>
+            </div>
+            <p class="pz-hint">${esc(t('pz.hint'))} <b id="pzCount">0/4</b></p>
+          </div>
+          <div class="pz-end" hidden>
+            <p class="pz-reward" id="pzReward"></p>
+            <button class="btn primary pz-go" data-action="pz-go">${esc(t('pz.go'))} ${ICON.arrow}</button>
+          </div>
+          <span class="screen-label">PUZZLE</span>
+        </div>`;
+    }
+
+    // ── 끌어다 놓기 ──
+    function enter() {
+      const board = document.getElementById('pzBoard');
+      if (!board) return;
+      const pieces = [...board.querySelectorAll('.pz-piece')];
+      const st = {}; // id → { x, y, placed, home:[x,y] }
+      let placed = 0, done = false, zTop = 10;
+      const setPos = (el, s, scale) => { el.style.transform = `translate(${s.x}px, ${s.y}px) scale(${scale})`; };
+      // 트레이(지도 아래) 2×2 자리에 섞어서 놓기
+      function layout() {
+        const bw = board.clientWidth, bh = board.clientHeight, k = bw / W;
+        const slots = [[0.26, 0.34], [0.74, 0.34], [0.26, 0.86], [0.74, 0.86]].map(([sx, sy]) => [bw * sx, bh + 22 + sy * Math.max(170, bh * 1.1)]);
+        const order = REGIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
+        if (order.every((v, i) => v === i)) order.reverse(); // 정답 순서 그대로 나오지 않게
+        REGIONS.forEach((r, i) => {
+          const el = pieces[i], s = st[r.id] || (st[r.id] = { placed: false });
+          if (s.placed) return;
+          const [tx, ty] = slots[order[i]];
+          s.home = [tx - r.c[0] * k, ty - r.c[1] * k]; s.x = s.home[0]; s.y = s.home[1];
+          el.classList.remove('snapping'); setPos(el, s, TRAY);
+        });
+      }
+      layout();
+      board.closest('.pz-stage').style.setProperty('--tray-h', `${Math.max(170, board.clientHeight * 1.1) + 40}px`);
+      const onResize = () => { if (!document.body.contains(board)) { removeEventListener('resize', onResize); return; } if (!done) layout(); };
+      addEventListener('resize', onResize);
+      requestAnimationFrame(() => board.classList.add('ready'));
+
+      pieces.forEach((el) => {
+        const id = el.dataset.piece, r = REGIONS.find((x) => x.id === id);
+        let drag = null;
+        el.addEventListener('pointerdown', (e) => {
+          const s = st[id]; if (s.placed || done) return;
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          drag = { px: e.clientX, py: e.clientY, x: s.x, y: s.y };
+          el.classList.add('dragging'); el.classList.remove('snapping'); el.style.zIndex = ++zTop;
+          setPos(el, s, 1); sfx.pick();
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const s = st[id];
+          s.x = drag.x + (e.clientX - drag.px); s.y = drag.y + (e.clientY - drag.py);
+          setPos(el, s, 1);
+          el.classList.toggle('near', Math.hypot(s.x, s.y) < SNAP * 1.6);
+        });
+        const drop = () => {
+          if (!drag) return;
+          drag = null;
+          const s = st[id];
+          el.classList.remove('dragging', 'near'); el.classList.add('snapping');
+          if (Math.hypot(s.x, s.y) < SNAP) {
+            // 자석처럼 제자리로
+            s.x = 0; s.y = 0; s.placed = true; placed++;
+            setPos(el, s, 1); el.classList.add('placed'); el.style.zIndex = 2;
+            sfx.snap();
+            document.getElementById('pzCount').textContent = `${placed}/4`;
+            if (placed === REGIONS.length) setTimeout(finish, 450);
+          } else {
+            // 지도 위가 아니면 트레이 자리로 돌아감
+            const bw = board.clientWidth, bh = board.clientHeight, k = bw / W;
+            const cx = s.x + r.c[0] * k, cy = s.y + r.c[1] * k;
+            if (cx < -20 || cx > bw + 20 || cy < -20 || cy > bh + 20) { s.x = s.home[0]; s.y = s.home[1]; setPos(el, s, TRAY); } else setPos(el, s, 1);
+            sfx.miss();
+          }
+        };
+        el.addEventListener('pointerup', drop);
+        el.addEventListener('pointercancel', drop);
+        el.addEventListener('lostpointercapture', drop);
+      });
+
+      // ── 다 맞췄을 때: 반짝임 · 물방울 → 숨비해안로가 빛나며 확대 ──
+      function finish() {
+        done = true;
+        const screen = board.closest('.puzzle');
+        screen.classList.add('solved');
+        sfx.win();
+        burst(screen);
+        const bubble = screen.querySelector('.pz-bubble');
+        bubble.textContent = t('pz.done');
+        screen.querySelector('.pz-face').innerHTML = guideSprite('point', { props: false });
+        // 숨비해안로 가운데로 확대 (변환 기준점 = 도로 가운데 → 그 점을 지도 가운데로 옮기며 키움)
+        const r = route(); if (!r.length) return;
+        const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+        const k = board.clientWidth / W;
+        const cx = ((Math.min(...xs) + Math.max(...xs)) / 2) * k, cy = ((Math.min(...ys) + Math.max(...ys)) / 2) * k;
+        board.style.transformOrigin = `${cx}px ${cy}px`;
+        board.style.setProperty('--zx', `${board.clientWidth / 2 - cx}px`);
+        board.style.setProperty('--zy', `${board.clientHeight / 2 - cy}px`);
+        setTimeout(() => board.classList.add('zoom'), 900);
+        const first = state() !== 'cleared';
+        remember('cleared');
+        const end = screen.querySelector('.pz-end');
+        screen.querySelector('#pzReward').textContent = first && !Points.has('puzzle:jeju') ? t('pz.reward') : '';
+        setTimeout(() => { end.hidden = false; }, 1800);
+      }
+    }
+    function burst(screen) {
+      const box = document.createElement('div');
+      box.className = 'pz-burst'; box.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 26; i++) {
+        const s = document.createElement('span');
+        const bubble = i % 2 === 0;
+        s.className = bubble ? 'b' : 's';
+        s.textContent = bubble ? '' : '✦';
+        s.style.left = `${8 + Math.random() * 84}%`;
+        s.style.setProperty('--d', `${(Math.random() * 0.9).toFixed(2)}s`);
+        s.style.setProperty('--sz', `${(bubble ? 8 + Math.random() * 14 : 10 + Math.random() * 12).toFixed(0)}px`);
+        s.style.setProperty('--dx', `${(Math.random() * 60 - 30).toFixed(0)}px`);
+        box.appendChild(s);
+      }
+      screen.appendChild(box);
+      setTimeout(() => box.remove(), 3600);
+    }
+    // 로그인 다음 갈 곳: 퍼즐을 맞췄거나 건너뛴 적이 있으면 바로 홈
+    const next = () => (state() ? 'home' : 'puzzle');
+    function skip() { remember('skipped'); navigate('home'); }
+    function go(btn) {
+      Points.award('puzzle:jeju', 50, btn); // 첫 완성 보너스 (한 번만)
+      setTimeout(() => navigate('home'), 650);
+    }
+    return { render, enter, next, skip, go, state, reset() { try { localStorage.removeItem(KEY); } catch (e) {} } };
+  })();
+
   // ── 화면 정의 ─────────────────────────────
   const SCREENS = {
+    puzzle: { render: () => Puzzle.render(), enter: () => Puzzle.enter() },
     splash: {
       render: () => `
         <div class="screen splash">
@@ -583,11 +835,11 @@
             <p class="lead">${t('login.lead')}</p>
           </div>
           <div class="actions">
-            <button class="btn kakao" data-go="home"><span class="mark">${ICON.kakao}</span>${esc(t('login.kakao'))}</button>
-            <button class="btn apple" data-go="home"><span class="mark">${ICON.apple}</span>${esc(t('login.apple'))}</button>
-            <button class="btn" data-go="home"><span class="mark">${ICON.google}</span>${esc(t('login.google'))}</button>
+            <button class="btn kakao" data-action="enter"><span class="mark">${ICON.kakao}</span>${esc(t('login.kakao'))}</button>
+            <button class="btn apple" data-action="enter"><span class="mark">${ICON.apple}</span>${esc(t('login.apple'))}</button>
+            <button class="btn" data-action="enter"><span class="mark">${ICON.google}</span>${esc(t('login.google'))}</button>
             <div class="divider">${esc(t('login.or'))}</div>
-            <button class="btn primary" data-go="home">${esc(t('login.guest'))}</button>
+            <button class="btn primary" data-action="enter">${esc(t('login.guest'))}</button>
           </div>
           <p class="terms">${t('login.terms')}</p>
           <span class="screen-label">02 LOGIN</span>
@@ -604,6 +856,7 @@
             <div class="logo">${spark()}<span>${esc(t('home.logo'))}</span></div>
             <div class="right">
               ${Points.chip()}
+              <button class="icon-btn round pz-replay" data-go="puzzle" aria-label="${esc(t('pz.replay'))}" title="${esc(t('pz.replay'))}"><span aria-hidden="true">🧩</span></button>
               ${langBtn()}
               <button class="icon-btn round" data-action="todo" aria-label="${esc(t('home.alerts'))}">${ICON.bell}</button>
             </div>
@@ -1913,6 +2166,9 @@
     }
     else if (d.action === 'passport') Passport.open();
     else if (d.action === 'place') focusPlace(d.kind, d.id);
+    else if (d.action === 'enter') navigate(Puzzle.next()); // 로그인 → (처음이면 지도 퍼즐) → 홈
+    else if (d.action === 'pz-skip') Puzzle.skip();
+    else if (d.action === 'pz-go') Puzzle.go(el);
     else if (d.action === 'lc-tab') { localTab = d.id; render(); }
     else if (d.action === 'quiz') Quiz.open(d.id);
     else if (d.action === 'quiz-next') { const q = Quiz.nextOpen(); if (q) Quiz.open(q.id); else toast(t('qz.allDone')); }
@@ -2925,7 +3181,7 @@
       else if (name === 'st-reset') {
         stamps = {}; coupons = []; here = null;
         ['stamps', 'coupons', 'tourCelebrated'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
-        Points.reset(); Quiz.reset(); Closet.reset(); Hidden.reset(); // 미리보기용: 포인트·퀴즈·꾸미기·히든 골목도 처음 상태로
+        Points.reset(); Quiz.reset(); Closet.reset(); Hidden.reset(); Puzzle.reset(); // 미리보기용: 포인트·퀴즈·꾸미기·히든 골목도 처음 상태로
         if (status === 'sim') status = 'off';
         render();
       }
