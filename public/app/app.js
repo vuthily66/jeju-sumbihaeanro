@@ -2577,6 +2577,13 @@
   }
 
   // ── 지도: 하단 미리보기 카드 ───────────────
+  // 지도 카드 영상은 보통 저절로 재생(소리 없이, 보는 만큼만 받음).
+  // 휴대폰의 '데이터 절약 모드'나 '동작 줄이기'가 켜져 있으면 첫 장면만 보이고, 눌러야 재생 → 모바일 데이터 아낌
+  function sheetVideoAutoplay() {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return false;
+    return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
   function sheet() {
     const s = SPOTS.find((x) => x.id === mapSelected);
     const cc = !s && mapCourse && COURSES.find((c) => c.id === mapCourse);
@@ -2589,7 +2596,9 @@
       <div class="sheet-card${s.video ? ' has-video' : ''}">
         ${s.video ? `
         <div class="vid-wrap">
-          <video class="ph" src="../${esc(spotClips(s)[0].src)}" autoplay muted loop playsinline preload="auto" aria-label="${esc(s.name)} ${esc(t('spot.video'))}"></video>
+          ${sheetVideoAutoplay()
+            ? `<video class="ph" src="../${esc(spotClips(s)[0].src)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(s.name)} ${esc(t('spot.video'))}"></video>`
+            : `<video class="ph" src="../${esc(spotClips(s)[0].src)}#t=0.1" muted loop playsinline controls preload="metadata" aria-label="${esc(s.name)} ${esc(t('spot.video'))}"></video>`}
           <span class="vid-badge" aria-hidden="true"><i></i>${esc(t('spot.video'))}</span>
           ${clipTabs(s)}
           <div class="vid-ctrl">
@@ -3652,7 +3661,7 @@
       const r = reward(c.rewardId), st = couponState(c);
       return `<button class="coupon ${st}" data-action="st-coupon" data-id="${c.id}" style="--cc:${r.color};--i:${i}">
         <span class="cp-l">
-          <span class="cp-shop">${esc(t('reward.' + c.rewardId + '.shop'))}</span>
+          <span class="cp-shop">${esc(t('reward.' + c.rewardId + '.shop'))} · ${esc(t('lc.sample'))}</span>
           <strong>${esc(t('reward.' + c.rewardId + '.title'))}</strong>
           <span class="cp-desc">${esc(st === 'used' ? t('cp.usedAt', { d: fmtDate(c.usedAt, true) }) : st === 'expired' ? t('cp.expired') : t('cp.valid', { d: fmtDate(c.expiresAt) }))}</span>
         </span>
@@ -3674,7 +3683,7 @@
           <div class="cv-ticket ${st}" style="--cc:${r.color}">
             <div class="cv-top">
               <span class="cv-emoji" aria-hidden="true">${r.emoji}</span>
-              <span class="cv-shop">${esc(t('reward.' + c.rewardId + '.shop'))}</span>
+              <span class="cv-shop">${esc(t('reward.' + c.rewardId + '.shop'))} · ${esc(t('lc.sample'))}</span>
               <strong id="cvTitle">${esc(t('reward.' + c.rewardId + '.title'))}</strong>
               <span class="cv-desc">${esc(t('reward.' + c.rewardId + '.desc'))}</span>
             </div>
@@ -3812,7 +3821,7 @@
               ${coupons.length ? coupons.map((c, i) => couponCard(c, i)).join('')
                 : `<div class="st-locked">
                     ${CFG.rewards.map((r) => `<span class="lk" style="--cc:${r.color}"><b>${r.emoji}</b>${esc(t('reward.' + r.id + '.title'))}</span>`).join('')}
-                    <p>🔒 ${esc(t('st.locked', { n: CFG.rewards.length }))}</p>
+                    <p>🔒 ${esc(t('st.locked', { n: CFG.rewards.length }))} · ${esc(t('lc.sampleNote'))}</p>
                   </div>`}
             </section>
 
@@ -4179,14 +4188,16 @@
         const nowM = kstNow().h * 60 + kstNow().m, day = kstNow().day;
         const list = LOCALS.experiences.map((e) => {
           const next = e.slots.find((s) => toMin(s) > nowM);
-          return `${ptext(e).name} (${(e.closed || []).includes(day) ? t('op.off') : next ? t('bot.nextSlot', { t: next }) : t('bot.slotsDone')})`;
+          return `${ptext(e).name} (${t('lc.sample')} · ${(e.closed || []).includes(day) ? t('op.off') : next ? t('bot.nextSlot', { t: next }) : t('bot.slotsDone')})`;
         });
         return A('exp', { list: join(list) }, [{ label: t('bot.act.local'), act: 'go:local' }]);
       }
       const isCafe = has(q, KW.cafe), isFood = has(q, KW.food);
       if (isCafe || isFood) {
         const items = near(LOCALS.food.filter((f) => (isCafe && !isFood ? f.type === 'cafe' : isFood && !isCafe ? f.type === 'food' : true)));
-        const list = items.map(({ x, d }) => `${ptext(x).name} (${openState(x).label} · ${t('bot.walkMin', { m: walkMin(d) })})`);
+        // 해안로 근처에 있을 때만 '걸어서 몇 분' (멀리 있으면 출발점 기준이라 '걸어서 191분' 같은 말이 나와서 뺌)
+        const inArea = herePos && meters(herePos, VILLAGE.center) < VILLAGE.radius;
+        const list = items.map(({ x, d }) => `${ptext(x).name} (${t('lc.sample')} · ${openState(x).label}${inArea ? ` ·${t('bot.walkMin', { m: walkMin(d) })}` : ''})`);
         return A(isCafe && !isFood ? 'cafe' : 'food', { list: join(list) }, items.slice(0, 2).map(({ x }) => ({ label: `${x.emoji} ${ptext(x).name}`, act: `place:food:${x.id}` })));
       }
       if (has(q, KW.hidden)) return A('hidden', { n: Hidden.count(), total: Hidden.total(), hints: join(Hidden.list().map((h) => Hidden.isFound(h.id) ? `✓ ${Hidden.txt(h).name}` : Hidden.txt(h).hint)) },
