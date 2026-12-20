@@ -2598,7 +2598,12 @@
     const b = v.closest('.vid-wrap') && v.closest('.vid-wrap').querySelector('[data-action="sheet-vid-sound"]');
     if (!b) return;
     const silent = videoSilent(v) === true;
-    if (silent) { b.dataset.silent = '1'; b.textContent = '🔇'; b.setAttribute('aria-label', t('spot.videoSilent')); }
+    if (silent) {
+      b.dataset.silent = '1'; b.setAttribute('aria-label', t('spot.videoNarr'));
+      // 소리를 켜 둔 채(아직 소리 유무를 모를 때 누른 경우) 소리가 없다고 밝혀지면 해설을 대신 틀어 줌
+      const sp = spotById(mapSelected);
+      if (!v.muted && sp && Narrator.state === 'idle') { toast(t('spot.videoNarr')); Narrator.play(sp); }
+    }
     else delete b.dataset.silent;
   }, true);
 
@@ -2793,9 +2798,18 @@
       updateHomeSearch();
     }
     else if (d.action === 'sheet-vid-sound') {
-      if (el.dataset.silent) { toast(t('spot.videoSilent')); return; }
       // 지도 카드 영상: 처음엔 소리 없이 반복 재생, 누르면 소리 켜기/끄기
       const v = el.closest('.vid-wrap').querySelector('video');
+      // 소리 트랙이 없는 영상(지금 팀 영상 전부)은 대신 그 명소 해설을 영상과 함께 들려줌. 다시 누르면 해설 멈춤
+      const sp = spotById(mapSelected);
+      if (sp && (el.dataset.silent || (v.currentTime > 0.5 && videoSilent(v) === true))) {
+        el.dataset.silent = '1';
+        const was = Narrator.spotId === sp.id && Narrator.state === 'playing';
+        if (was) Narrator.play(sp); // 같은 명소 해설이면 일시정지
+        else { if (!(Narrator.spotId === sp.id && Narrator.state === 'paused')) toast(t('spot.videoNarr')); Narrator.play(sp); v.play().catch(() => {}); }
+        el.textContent = was ? '🔇' : '🔊';
+        return;
+      }
       v.muted = !v.muted;
       if (!v.muted) { Narrator.stop(); v.play().catch(() => {}); }
       el.textContent = v.muted ? '🔇' : '🔊';
@@ -2809,8 +2823,12 @@
     }
     else if (d.action === 'sheet-vid-full') {
       const v = el.closest('.vid-wrap').querySelector('video');
-      v.muted = false; Narrator.stop();
-      el.closest('.vid-wrap').querySelector('[data-action="sheet-vid-sound"]').textContent = '🔊';
+      const sb = el.closest('.vid-wrap').querySelector('[data-action="sheet-vid-sound"]'), sp = spotById(mapSelected);
+      v.muted = false;
+      // 소리 없는 영상은 전체 화면에서도 해설을 함께 들려줌
+      if (sp && (sb.dataset.silent || (v.currentTime > 0.5 && videoSilent(v) === true))) { if (!(Narrator.spotId === sp.id && Narrator.state === 'playing')) Narrator.play(sp); }
+      else Narrator.stop();
+      sb.textContent = '🔊';
       if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
       else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // 아이폰
       v.play().catch(() => {});

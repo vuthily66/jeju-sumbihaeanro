@@ -226,7 +226,7 @@ window.UI = {
     'cr.youtube': '유튜브 영상', 'cr.art': '그림·캐릭터', 'cr.artBody': '숨비 가이드 캐릭터와 돌멩이 친구, 스플래시·로그인·홈 그림은 앱 제작팀이 제공했습니다. 돌담 그림과 앱 아이콘은 직접 그렸습니다.',
     'cr.map': '지도·글꼴', 'cr.sat': '위성 지도', 'cr.engine': '지도 엔진', 'cr.font': '글꼴',
     'hs.ph': '관광지 검색 (예: 해녀, 김녕, 오름)', 'hs.aria': '관광지 검색', 'hs.clear': '검색어 지우기', 'hs.none': '‘{q}’에 맞는 관광지가 없어요',
-    'spot.refPhoto': '참고 사진 · 이곳이 아니에요', 'spot.video': '영상으로 보기', 'spot.videoPlay': '영상 재생', 'spot.videoSilent': '이 영상에는 소리가 없어요', 'spot.videoNote': '유튜브 영상이라 인터넷 연결이 필요해요 (데이터 사용)',
+    'spot.refPhoto': '참고 사진 · 이곳이 아니에요', 'spot.video': '영상으로 보기', 'spot.videoPlay': '영상 재생', 'spot.videoSilent': '이 영상에는 소리가 없어요', 'spot.videoNarr': '영상에 소리가 없어서 해설을 함께 들려드려요', 'spot.videoNote': '유튜브 영상이라 인터넷 연결이 필요해요 (데이터 사용)',
   },
 
   en: {
@@ -441,7 +441,7 @@ window.UI = {
     'cr.youtube': 'YouTube videos', 'cr.art': 'Illustrations & characters', 'cr.artBody': 'The Sumbi guide character, the pebble friends and the splash, login and home illustrations were provided by the app team. The stone-wall drawing and app icons were drawn for this app.',
     'cr.map': 'Map & fonts', 'cr.sat': 'Satellite map', 'cr.engine': 'Map engine', 'cr.font': 'Font',
     'hs.ph': 'Search places (e.g. haenyeo, beach, cave)', 'hs.aria': 'Search places', 'hs.clear': 'Clear search', 'hs.none': 'No places match “{q}”',
-    'spot.refPhoto': 'Reference photo · not this exact spot', 'spot.video': 'Watch the video', 'spot.videoPlay': 'Play video', 'spot.videoSilent': 'This video has no sound', 'spot.videoNote': 'YouTube video — needs an internet connection (uses data)',
+    'spot.refPhoto': 'Reference photo · not this exact spot', 'spot.video': 'Watch the video', 'spot.videoPlay': 'Play video', 'spot.videoSilent': 'This video has no sound', 'spot.videoNarr': 'This video has no sound, so here is the audio guide', 'spot.videoNote': 'YouTube video — needs an internet connection (uses data)',
   },
 
   zh: {
@@ -656,7 +656,7 @@ window.UI = {
     'cr.youtube': 'YouTube 视频', 'cr.art': '插画·角色', 'cr.artBody': 'Sumbi 导览角色、石头朋友以及启动页、登录页和首页插画由应用制作团队提供。石墙插画和应用图标为本应用自绘。',
     'cr.map': '地图·字体', 'cr.sat': '卫星地图', 'cr.engine': '地图引擎', 'cr.font': '字体',
     'hs.ph': '搜索景点（如：海女、海边、洞窟）', 'hs.aria': '搜索景点', 'hs.clear': '清除搜索', 'hs.none': '没有与“{q}”相符的景点',
-    'spot.refPhoto': '参考照片 · 非此地点', 'spot.video': '观看视频', 'spot.videoPlay': '播放视频', 'spot.videoSilent': '此视频没有声音', 'spot.videoNote': 'YouTube 视频，需要联网（会使用流量）',
+    'spot.refPhoto': '参考照片 · 非此地点', 'spot.video': '观看视频', 'spot.videoPlay': '播放视频', 'spot.videoSilent': '此视频没有声音', 'spot.videoNarr': '视频没有原声，为您播放讲解', 'spot.videoNote': 'YouTube 视频，需要联网（会使用流量）',
   },
 
   ja: {
@@ -871,7 +871,7 @@ window.UI = {
     'cr.youtube': 'YouTube動画', 'cr.art': 'イラスト・キャラクター', 'cr.artBody': 'スムビガイドのキャラクター、石ころの友だち、スプラッシュ・ログイン・ホームのイラストはアプリ制作チームが提供しました。石垣の絵とアプリアイコンはこのアプリのために描きました。',
     'cr.map': '地図・フォント', 'cr.sat': '衛星地図', 'cr.engine': '地図エンジン', 'cr.font': 'フォント',
     'hs.ph': 'スポット検索（例：海女、ビーチ、洞窟）', 'hs.aria': 'スポット検索', 'hs.clear': '検索をクリア', 'hs.none': '「{q}」に合うスポットはありません',
-    'spot.refPhoto': '参考写真 · この場所ではありません', 'spot.video': '動画で見る', 'spot.videoPlay': '動画を再生', 'spot.videoSilent': 'この動画には音声がありません', 'spot.videoNote': 'YouTube動画のためインターネット接続が必要です（データ通信あり）',
+    'spot.refPhoto': '参考写真 · この場所ではありません', 'spot.video': '動画で見る', 'spot.videoPlay': '動画を再生', 'spot.videoSilent': 'この動画には音声がありません', 'spot.videoNarr': '動画に音声がないので、解説をお聞かせします', 'spot.videoNote': 'YouTube動画のためインターネット接続が必要です（データ通信あり）',
   },
 
   vi: {
@@ -1086,7 +1086,7 @@ window.UI = {
     'cr.youtube': 'Video YouTube', 'cr.art': 'Hình vẽ & nhân vật', 'cr.artBody': 'Nhân vật hướng dẫn Sumbi, những người bạn đá cuội và hình vẽ màn hình chờ, đăng nhập, trang chủ do nhóm làm ứng dụng cung cấp. Hình tường đá và biểu tượng ứng dụng được vẽ riêng cho ứng dụng này.',
     'cr.map': 'Bản đồ & phông chữ', 'cr.sat': 'Bản đồ vệ tinh', 'cr.engine': 'Công cụ bản đồ', 'cr.font': 'Phông chữ',
     'hs.ph': 'Tìm địa điểm (vd: hải nữ, bãi biển, hang)', 'hs.aria': 'Tìm địa điểm', 'hs.clear': 'Xoá tìm kiếm', 'hs.none': 'Không có địa điểm nào khớp với “{q}”',
-    'spot.refPhoto': 'Ảnh tham khảo · không phải nơi này', 'spot.video': 'Xem video', 'spot.videoPlay': 'Phát video', 'spot.videoSilent': 'Video này không có âm thanh', 'spot.videoNote': 'Video YouTube — cần kết nối internet (tốn dữ liệu)',
+    'spot.refPhoto': 'Ảnh tham khảo · không phải nơi này', 'spot.video': 'Xem video', 'spot.videoPlay': 'Phát video', 'spot.videoSilent': 'Video này không có âm thanh', 'spot.videoNarr': 'Video không có tiếng nên phát phần thuyết minh', 'spot.videoNote': 'Video YouTube — cần kết nối internet (tốn dữ liệu)',
   },
 };
 
