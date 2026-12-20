@@ -2583,6 +2583,25 @@
       `<span class="ch" style="--i:${i}" aria-hidden="true">${esc(u)}</span>`).join('')}</strong>`;
   }
 
+  // 소리 트랙이 없는 영상인지 (브라우저마다 알려 주는 방법이 다름 · 모르면 null)
+  function videoSilent(v) {
+    if ('audioTracks' in v && v.audioTracks) return v.audioTracks.length === 0; // 사파리
+    if ('mozHasAudio' in v) return !v.mozHasAudio; // 파이어폭스
+    if ('webkitAudioDecodedByteCount' in v) return v.webkitAudioDecodedByteCount === 0; // 크롬·삼성 인터넷 (조금 재생된 뒤에 앎)
+    return null;
+  }
+  // 영상이 조금 재생되면 소리 유무를 확인해서, 소리 없는 영상은 🔇 버튼을 눌러도 '소리가 없는 영상'이라고 알려 줌
+  document.addEventListener('timeupdate', (e) => {
+    const v = e.target;
+    if (!(v instanceof HTMLVideoElement) || v.currentTime < 1 || v.dataset.soundChecked === v.currentSrc) return;
+    v.dataset.soundChecked = v.currentSrc;
+    const b = v.closest('.vid-wrap') && v.closest('.vid-wrap').querySelector('[data-action="sheet-vid-sound"]');
+    if (!b) return;
+    const silent = videoSilent(v) === true;
+    if (silent) { b.dataset.silent = '1'; b.textContent = '🔇'; b.setAttribute('aria-label', t('spot.videoSilent')); }
+    else delete b.dataset.silent;
+  }, true);
+
   // ── 지도: 하단 미리보기 카드 ───────────────
   // 지도 카드 영상은 보통 저절로 재생(소리 없이, 보는 만큼만 받음).
   // 휴대폰의 '데이터 절약 모드'나 '동작 줄이기'가 켜져 있으면 첫 장면만 보이고, 눌러야 재생 → 모바일 데이터 아낌
@@ -2774,6 +2793,7 @@
       updateHomeSearch();
     }
     else if (d.action === 'sheet-vid-sound') {
+      if (el.dataset.silent) { toast(t('spot.videoSilent')); return; }
       // 지도 카드 영상: 처음엔 소리 없이 반복 재생, 누르면 소리 켜기/끄기
       const v = el.closest('.vid-wrap').querySelector('video');
       v.muted = !v.muted;
