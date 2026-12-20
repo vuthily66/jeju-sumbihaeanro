@@ -897,6 +897,51 @@ body[data-screen='map'] .pl-sub::after, body[data-screen='walk'] .pl-sub::after 
 .sd-course span { font-size: 12px; color: var(--accent); font-weight: 700; }
 .sd-course svg { color: var(--text-3); }
 .sd-credit { font-size: 10px; color: var(--text-3); }
+.sd-credit a, .pv-cap a { color: inherit; text-decoration: underline; }
+.sd-credits-link { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; padding: 4px 0; border: 0; background: none; font-size: 11px; font-weight: 700; color: var(--text-3); cursor: pointer; }
+.sd-credits-link svg { width: 14px; height: 14px; }
+/* 홈 관광지 검색창 */
+.home-search { position: relative; margin: 4px 0 18px; }
+.hs-box { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 8px 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(40, 20, 80, 0.06); cursor: text; transition: border-color .2s, box-shadow .2s; }
+.hs-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
+.hs-ico { flex: none; display: grid; color: var(--text-3); }
+.hs-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--text); }
+.hs-box input::-webkit-search-cancel-button { display: none; }
+.hs-box input::placeholder { color: var(--text-3); }
+.hs-clear { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); cursor: pointer; }
+.hs-clear[hidden] { display: none; }
+.hs-results { margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; box-shadow: 0 10px 28px rgba(40, 20, 80, 0.12); display: flex; flex-direction: column; gap: 2px; }
+.hs-results[hidden] { display: none; }
+.hs-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; }
+.hs-item:hover, .hs-item:focus-visible { background: var(--surface-2); }
+.hs-thumb { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; font-size: 22px; background: var(--grad-soft); }
+.hs-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.hs-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hs-txt strong { font-size: 14px; color: var(--text); }
+.hs-txt span { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-vid { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #ff4d5e; color: #fff; font-size: 8px; }
+.hs-item > svg { flex: none; color: var(--text-3); }
+.hs-empty { margin: 0; padding: 14px 10px; font-size: 13px; color: var(--text-3); text-align: center; }
+/* 홈 맨 아래 출처 링크 */
+.home-credits { display: block; margin: 18px auto 0; padding: 6px 10px; border: 0; background: none; font-size: 11px; color: var(--text-3); text-decoration: underline; cursor: pointer; }
+/* 사진·영상 출처 화면 */
+.credits { background: var(--bg); }
+.cr-body { flex: 1; overflow-y: auto; padding: 4px 20px calc(var(--safe-bottom) + 32px); font-size: 13px; line-height: 1.6; color: var(--text-2); word-break: keep-all; }
+.cr-body h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 800; color: var(--text); }
+.cr-body h3:first-child { margin-top: 8px; }
+.cr-body p { margin: 0 0 8px; }
+.cr-body a { color: var(--accent); font-weight: 700; }
+.cr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cr-list li { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.cr-list img { flex: none; width: 72px; height: 72px; border-radius: 10px; object-fit: cover; }
+.cr-list div { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; }
+.cr-list strong { font-size: 14px; color: var(--text); }
+.cr-list small { font-size: 11px; color: var(--text-3); }
+.cr-note { margin-top: 8px !important; font-size: 11px; color: var(--text-3); }
+.cr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-tags span { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--text); }
+.cr-plain { margin: 0; padding-left: 18px; }
+.cr-plain li { margin-bottom: 4px; }
 /* 그 장소가 아닌 참고 사진일 때 사진 위에 표시 */
 .sd-ref { position: absolute; left: 14px; bottom: 44px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
 /* 명소 영상: 썸네일 → 누르면 그 자리에서 유튜브 플레이어 */

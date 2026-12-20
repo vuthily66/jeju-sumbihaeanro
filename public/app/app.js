@@ -22,6 +22,7 @@
   let autoAdvance = true;
   let splashTimer = null;
   let homeCategory = 'all';
+  let homeQuery = ''; // 홈 검색창에 쓴 말 (명소에 갔다 돌아와도 남아 있음)
   let mapCategory = 'all';
   let mapSelected = null;
   let mapFocus = false; // 명소 상세의 '지도에서 보기'로 들어오면 그 명소를 확대해서 보여줌
@@ -203,6 +204,48 @@
       }
     });
     return `<svg viewBox="0 0 400 64" preserveAspectRatio="none"><rect x="0" y="34" width="400" height="30"/>${stones}</svg>`;
+  }
+
+  // 명소 별칭: 이름 말고 이런 말로 찾아도 그 명소가 나옴 (해설사 질문 · 홈 검색창이 함께 씀)
+  const SPOT_ALIAS = {
+    gimnyeongport: ['수산문화', '수산센터', '복합센터', '김녕항', '해녀 체험', '해녀체험', 'fishery', 'gimnyeong port', '金宁港', '金寧港'],
+    gimnyeong: ['김녕', '성세기', 'gimnyeong', '金宁', '金寧'],
+    woljeong: ['월정', '풍차', '풍력', 'woljeong', 'wind', '月汀', '风车', '風車', 'cối gió'],
+    haengwon: ['행원', '풍력', '풍차', '광해군', 'haengwon', 'wind', 'turbine', '风车', '风力', '杏源', '風車', 'cối gió', 'điện gió'],
+    pyeongdae: ['평대', '당근', 'pyeongdae', 'carrot', '坪岱', '胡萝卜', 'にんじん', 'cà rốt'],
+    sehwa: ['세화', '세화해변', 'sehwa', '细花', '細花'],
+    sehwamarket: ['오일장', '세화오일장', '장터', '시장', '5일장', '세화장', 'market', '集市', '市場', 'chợ'],
+    museum: ['박물관', '해녀박물관', '기념탑', 'museum', 'memorial', '博物馆', '博物館', 'bảo tàng'],
+    byeolbangjin: ['별방진', '성곽', '성벽', 'fortress', 'castle', '别防镇', '城墙', '別防鎮', '城壁', 'thành'],
+    hado: ['하도', '철새', '새 보', 'hado', 'bird', '候鸟', '下道', '渡り鳥', 'chim'],
+    tokkiseom: ['토끼섬', '토끼', '문주란', 'rabbit', 'tokki', 'crinum', '兔子岛', '文殊兰', 'ウサギ', 'thỏ'],
+    jimibong: ['지미봉', '오름', '등산', '일출', '해돋이', 'jimibong', 'oreum', 'hike', 'sunrise', '地尾峰', '日出', 'ngắm bình minh', 'leo núi'],
+    jongdal: ['종달', '두문포', '소금', '우도', '일출', '해돋이', 'jongdal', 'udo', 'sunrise', '终达', '終達', '牛岛', '牛島', '日出'],
+    manjanggul: ['만장굴', '동굴', '용암', 'manjanggul', 'cave', 'lava', '万丈窟', '洞窟', '溶岩', 'hang động'],
+  };
+
+  // 홈 검색: 이름·한 줄 소개·분류·별칭에 검색어가 들어 있는 명소 (띄어쓰기·대소문자 무시)
+  const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, '');
+  function searchSpots(raw) {
+    const q = norm(raw);
+    if (!q) return [];
+    return SPOTS.filter((s) => {
+      const ko = KO.spots[s.id] || {};
+      const cat = CATEGORIES.find((c) => c.id === s.category);
+      const fields = [s.name, ko.name, s.short, ko.short, cat && cat.label, KO.cats[s.category], ...(SPOT_ALIAS[s.id] || [])].map(norm);
+      return fields.some((f) => f.includes(q) || (f.length >= 2 && q.includes(f)));
+    });
+  }
+  function searchResultsHtml(raw) {
+    const list = searchSpots(raw);
+    if (!list.length) return `<p class="hs-empty">${esc(t('hs.none', { q: raw.trim() }))}</p>`;
+    return list.map((s) => `
+      <button class="hs-item" data-go="spot/${s.id}">
+        ${thumb(s, 'hs-thumb')}
+        <span class="hs-txt"><strong>${esc(s.name)}</strong><span>${esc(s.short)}</span></span>
+        ${s.video ? '<span class="hs-vid" aria-hidden="true">▶</span>' : ''}
+        ${ICON.chev}
+      </button>`).join('');
   }
 
   // 명소 썸네일: 대표 사진이 있으면 사진, 없으면 이모지
@@ -1330,6 +1373,15 @@
               </div>
             </div>
 
+            <section class="home-search" role="search">
+              <label class="hs-box">
+                <span class="hs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+                <input id="homeSearch" type="search" placeholder="${esc(t('hs.ph'))}" aria-label="${esc(t('hs.aria'))}" autocomplete="off" enterkeyhint="search" value="${esc(homeQuery)}" />
+                <button class="hs-clear" data-action="hs-clear" aria-label="${esc(t('hs.clear'))}" ${homeQuery ? '' : 'hidden'}>${ICON.close}</button>
+              </label>
+              <div class="hs-results" id="hsResults" ${homeQuery.trim() ? '' : 'hidden'}>${homeQuery.trim() ? searchResultsHtml(homeQuery) : ''}</div>
+            </section>
+
             <section>
               <div class="hero">
                 <span class="tag">${esc(t('home.heroTag'))}</span>
@@ -1431,6 +1483,7 @@
               </div>
               <div class="hscroll spot-cards" id="spotCards">${spotCards(spots)}</div>
             </section>
+            <button class="home-credits" data-go="credits">${esc(t('cr.link'))}</button>
           </div>
 
           ${tabbar('home')}
@@ -1496,6 +1549,11 @@
     // 명소 상세 (#/spot/<명소 id>): 사진을 크게 보여 주는 소개 화면
     spot: {
       render: (id) => spotDetail(SPOTS.find((s) => s.id === id) || SPOTS[0]),
+    },
+
+    // 사진·영상 출처 (#/credits): 사진 작가·라이선스, 팀 촬영 영상, 지도·글꼴
+    credits: {
+      render: () => creditsScreen(),
     },
 
     // 체험 & 로컬 맛집 (#/local): 전통 체험 시간표 · 맛집·카페 영업 상태 · 편의시설
@@ -2402,7 +2460,8 @@
                   <span>${esc(t('unit.count', { n: c.stops.length }))} · ${c.stops.indexOf(s.id) + 1}/${c.stops.length}</span>
                   ${ICON.chev}
                 </button>`).join('')}</div>` : ''}
-            ${s.credit ? `<p class="sd-credit">${esc(s.credit)}</p>` : ''}
+            ${s.credit ? `<p class="sd-credit">${creditLine(s)}</p>` : ''}
+            <button class="sd-credits-link" data-go="credits">${esc(t('cr.link'))}${ICON.chev}</button>
           </article>
         </div>
         <header class="sd-top">
@@ -2416,6 +2475,62 @@
       </div>`;
   }
 
+  // ── 사진 출처: 원본·라이선스 링크 (CC BY-SA·공공누리는 출처와 라이선스를 밝혀야 함) ──
+  const extLink = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+  function creditLine(s) {
+    if (!s.credit) return '';
+    const c = s.creditInfo;
+    return `${esc(s.credit)}${c ? ` · ${extLink(c.src, t('cr.src'))} · ${extLink(c.licenseUrl, t('cr.license'))}` : ''}`;
+  }
+
+  // 사진·영상 출처 화면 (#/credits)
+  function creditsScreen() {
+    const photos = SPOTS.filter((s) => s.image && s.creditInfo);
+    const clips = SPOTS.filter((s) => s.video);
+    return `
+      <div class="screen credits">
+        <header class="page-head">
+          <button class="icon-btn round" data-action="back" aria-label="${esc(t('spot.back'))}">${ICON.back}</button>
+          <h2>${esc(t('cr.title'))}</h2>
+          <span style="width:40px"></span>
+        </header>
+        <div class="cr-body">
+          <h3>${esc(t('cr.videos'))}</h3>
+          <p>${esc(t('cr.videosBody'))}</p>
+          <p class="cr-tags">${clips.map((s) => `<span>${esc(s.name)}</span>`).join('')}</p>
+
+          ${photos.length ? `
+          <h3>${esc(t('cr.photos'))}</h3>
+          <ul class="cr-list">${photos.map((s) => { const c = s.creditInfo; return `
+            <li>
+              <img src="../${esc(s.image)}" alt="" loading="lazy" />
+              <div>
+                <strong>${esc(s.name)}</strong>
+                <span>“${esc(c.title)}” · ${esc(c.by)}</span>
+                <span>${extLink(c.licenseUrl, c.license)} · ${extLink(c.src, t('cr.src'))}</span>
+                ${c.changed ? `<small>${esc(t('cr.changed'))}</small>` : ''}
+              </div>
+            </li>`; }).join('')}</ul>
+          <p class="cr-note">${esc(t('cr.kogl'))}</p>` : ''}
+
+          ${Object.keys(VIDEOS).length ? `
+          <h3>${esc(t('cr.youtube'))}</h3>
+          <ul class="cr-plain">${Object.values(VIDEOS).map((v) => `<li>${extLink('https://www.youtube.com/watch?v=' + v.yt, vtitle(v))} · ${esc(v.by)}</li>`).join('')}</ul>` : ''}
+
+          <h3>${esc(t('cr.art'))}</h3>
+          <p>${esc(t('cr.artBody'))}</p>
+
+          <h3>${esc(t('cr.map'))}</h3>
+          <ul class="cr-plain">
+            <li>${esc(t('cr.sat'))}: Esri World Imagery (© Esri, Maxar, Earthstar Geographics)</li>
+            <li>${esc(t('cr.engine'))}: ${extLink('https://leafletjs.com/', 'Leaflet')} (BSD-2-Clause)</li>
+            <li>${esc(t('cr.font'))}: Jua (${extLink('https://openfontlicense.org/', 'SIL Open Font License')})</li>
+          </ul>
+        </div>
+        <span class="screen-label">CREDITS</span>
+      </div>`;
+  }
+
   // 사진 크게 보기 (화면 전체, 누르거나 Esc 로 닫힘)
   function openPhoto(s) {
     if (!s || !s.image) return;
@@ -2426,11 +2541,11 @@
     el.setAttribute('aria-label', s.name);
     el.innerHTML = `
       <img src="../${esc(s.image)}" alt="${esc(s.name)}" />
-      <div class="pv-cap"><strong>${esc(s.name)}</strong>${s.credit ? `<span>${esc(s.credit)}</span>` : ''}</div>
+      <div class="pv-cap"><strong>${esc(s.name)}</strong>${s.credit ? `<span>${creditLine(s)}</span>` : ''}</div>
       <button class="pv-close" aria-label="${esc(t('map.close'))}">${ICON.close}</button>`;
     const close = () => { el.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
-    el.addEventListener('click', close);
+    el.addEventListener('click', (e) => { if (!e.target.closest('a')) close(); }); // 출처 링크를 누를 땐 닫지 않음
     document.addEventListener('keydown', onKey);
     document.body.appendChild(el);
     el.querySelector('.pv-close').focus();
@@ -2558,6 +2673,30 @@
 
   window.addEventListener('hashchange', render);
 
+  // 홈 검색창: 글자를 칠 때마다 결과 목록만 다시 그림 (화면 전체를 다시 그리면 키보드가 닫힘)
+  function updateHomeSearch() {
+    const box = document.getElementById('hsResults');
+    if (!box) return;
+    const q = homeQuery.trim();
+    box.hidden = !q;
+    box.innerHTML = q ? searchResultsHtml(homeQuery) : '';
+    const clr = document.querySelector('.hs-clear');
+    if (clr) clr.hidden = !homeQuery;
+  }
+  app.addEventListener('input', (e) => {
+    if (e.target.id !== 'homeSearch') return;
+    homeQuery = e.target.value;
+    updateHomeSearch();
+  });
+  app.addEventListener('keydown', (e) => {
+    if (e.target.id !== 'homeSearch') return;
+    if (e.key === 'Enter') { // 결과가 하나뿐이면 바로 그 명소로
+      const only = searchSpots(homeQuery);
+      if (only.length === 1) navigate('spot/' + only[0].id);
+      else e.target.blur();
+    } else if (e.key === 'Escape') { homeQuery = ''; e.target.value = ''; updateHomeSearch(); }
+  });
+
   // ── 화면 내 동작 ─────────────────────────
   app.addEventListener('click', (e) => {
     const el = e.target.closest('[data-go],[data-action],[data-cat],[data-mapcat],[data-spot],[data-tab]');
@@ -2611,6 +2750,13 @@
     else if (d.action === 'lang') openLangSheet();
     else if (d.action === 'back') { if (history.length > 1) history.back(); else navigate('home'); }
     else if (d.action === 'zoom-photo') openPhoto(spotById(d.id));
+    else if (d.action === 'hs-clear') {
+      e.preventDefault(); // label 안 버튼이라 입력칸으로 포커스가 넘어가는 것만 남김
+      homeQuery = '';
+      const inp = document.getElementById('homeSearch');
+      if (inp) { inp.value = ''; inp.focus(); }
+      updateHomeSearch();
+    }
     else if (d.action === 'sheet-vid-sound') {
       // 지도 카드 영상: 처음엔 소리 없이 반복 재생, 누르면 소리 켜기/끄기
       const v = el.closest('.vid-wrap').querySelector('video');
@@ -3942,23 +4088,20 @@
       photo: ['사진', '포토', '인생샷', '카메라', 'photo', 'picture', 'camera', '拍照', '照片', '写真', 'カメラ', 'chụp', 'ảnh'],
       history: ['역사', '항일', '어떤 곳', '어떤 길', 'history', 'about the trail', 'independence', '历史', '抗日', '歴史', '抗日', 'lịch sử'],
     };
-    // 명소 별칭 (이름 말고도 이렇게 물으면 알아들음)
-    const ALIAS = {
-      gimnyeongport: ['수산문화', '수산센터', '복합센터', '김녕항', '해녀 체험', '해녀체험', 'fishery', 'gimnyeong port', '金宁港', '金寧港'],
-      gimnyeong: ['김녕', '성세기', 'gimnyeong', '金宁', '金寧'],
-      woljeong: ['월정', 'woljeong', '月汀'],
-      haengwon: ['행원', '풍력', '풍차', '광해군', 'haengwon', 'wind', 'turbine', '风车', '风力', '杏源', '風車', 'cối gió', 'điện gió'],
-      pyeongdae: ['평대', '당근', 'pyeongdae', 'carrot', '坪岱', '胡萝卜', 'にんじん', 'cà rốt'],
-      sehwa: ['세화', '오일장', '장터', '시장', 'sehwa', 'market', '细花', '集市', '細花', '市場', 'chợ'],
-      museum: ['박물관', '해녀박물관', '기념탑', 'museum', 'memorial', '博物馆', '博物館', 'bảo tàng'],
-      byeolbangjin: ['별방진', '성곽', '성벽', 'fortress', 'castle', '别防镇', '城墙', '別防鎮', '城壁', 'thành'],
-      hado: ['하도', '철새', '새 보', 'hado', 'bird', '候鸟', '下道', '渡り鳥', 'chim'],
-      tokkiseom: ['토끼섬', '토끼', '문주란', 'rabbit', 'tokki', 'crinum', '兔子岛', '文殊兰', 'ウサギ', 'thỏ'],
-      jimibong: ['지미봉', '오름', '등산', '일출', '해돋이', 'jimibong', 'oreum', 'hike', 'sunrise', '地尾峰', '日出', 'ngắm bình minh', 'leo núi'],
-      jongdal: ['종달', '두문포', '소금', '우도', 'jongdal', 'udo', '终达', '終達', '牛岛', '牛島'],
-      manjanggul: ['만장굴', '동굴', '용암', 'manjanggul', 'cave', 'lava', '万丈窟', '洞窟', '溶岩', 'hang động'],
-    };
+    // 명소 별칭 (이름 말고도 이렇게 물으면 알아들음) — 홈 검색창도 같은 목록을 씀 (위쪽 SPOT_ALIAS)
+    const ALIAS = SPOT_ALIAS;
     const KIDS = ['아이', '아기', '가족', '어린이', 'kid', 'child', 'family', 'baby', '孩子', '亲子', '子ども', '子供', 'trẻ', 'con nhỏ'];
+    // 명소 + 이런 말이 함께 오면 SPOT_FAQ(js/data.js)의 그 명소 정보로 답함. 앞에 있는 주제가 먼저
+    const FACT_TOPICS = [
+      ['booking', ['예약', '신청', 'booking', 'reserve', ' book', '预约', '预订', '予約', 'đặt chỗ', 'đặt trước']],
+      ['exp', ['체험', '바릇', '물질', 'experience', 'activity', '体验', '体験', 'trải nghiệm']],
+      ['swim', ['수영', '해수욕', '개장', '물에 들어', '안전요원', 'swim', 'lifeguard', '游泳', '救生', '泳', 'bơi', 'tắm biển', 'cứu hộ']],
+      ['sunrise', ['일출', '해돋이', '해 뜨', '해뜨', 'sunrise', '日出', '朝日', 'bình minh', 'mặt trời mọc']],
+      ['fee', ['입장료', '요금', '얼마', '무료', '가격', 'fee', 'price', 'ticket', 'cost', 'free', 'how much', '门票', '多少钱', '费用', '免费', '料金', '入場', 'いくら', '無料', 'vé', 'giá', 'miễn phí', 'bao nhiêu tiền']],
+      ['hours', ['몇 시', '몇시', '운영', '영업', '관람 시간', '관람시간', '열어', '열려', '열리', '여나', '닫', '휴관', '쉬는', '쉬어', '장날', '언제', 'open', 'hour', 'close', 'monday', 'when', '几点', '开放', '营业', '休馆', '什么时候', '開', '営業', '休館', 'いつ', '何時', 'giờ', 'mở cửa', 'đóng cửa', 'khi nào', 'thứ hai']],
+    ];
+    const RAIN = ['비 오', '비오', '비 와', '비와', '비가', '우천', '실내', 'rain', 'indoor', '下雨', '室内', '雨', 'mưa', 'trong nhà'];
+    const TIDE = ['물때', '썰물', '밀물', '간조', '만조', 'tide', '潮', 'thủy triều'];
     const has = (q, list) => list.some((w) => q.includes(w.toLowerCase()));
     let msgs = [];
 
@@ -3968,16 +4111,39 @@
     const walkMin = (d) => Math.max(1, Math.round((d * 1.3) / 67));
     const near = (list) => list.map((x) => ({ x, d: meters(fromPos(), x) })).sort((a, b) => a.d - b.d);
     const join = (arr) => arr.join(lang === 'ko' || lang === 'ja' || lang === 'zh' ? ' · ' : '; ');
+    // 가장 길게 맞은 말의 명소를 고름 ('세화오일장'은 '세화'보다 '오일장'까지 맞는 오일장으로)
     function findSpot(q) {
+      let best = null, bestScore = 0;
       for (const s of SPOTS) {
         const names = [s.name, KO.spots[s.id] && KO.spots[s.id].name, shortName(s)].filter(Boolean).map((n) => n.toLowerCase().replace(/\s*\(.+\)/, ''));
-        if (names.some((n) => n.length >= 2 && q.includes(n)) || has(q, ALIAS[s.id] || [])) return s;
+        const words = [...names.filter((n) => n.length >= 2), ...(ALIAS[s.id] || []).map((w) => w.toLowerCase())];
+        const score = words.filter((w) => q.includes(w)).reduce((sum, w) => sum + w.length, 0);
+        if (score > bestScore) { best = s; bestScore = score; }
       }
-      return null;
+      return best;
     }
     function answer(raw) {
       const q = ` ${raw.toLowerCase().replace(/[?!.,~。？！、，]/g, ' ')} `; // 문장부호는 띄어쓰기로 (낱말 앞뒤 맞추기)
       const A = (key, vars, acts = []) => ({ text: t('bot.' + key, vars), acts });
+      const spotActs = (s) => [{ label: t('bot.act.listen'), act: `listen:${s.id}` }, { label: t('bot.act.map'), act: `spot:${s.id}` }];
+      // 명소의 운영시간·요금·예약·체험·물놀이·해돋이 — 앱에 있는 정보로만 답하고, 없으면 없다고 말함
+      const topic = FACT_TOPICS.find(([, words]) => has(q, words));
+      if (topic) {
+        const sp = findSpot(q);
+        if (sp) {
+          const f = (window.SPOT_FAQ[sp.id] || {})[topic[0]];
+          return A(f ? 'fact' : 'factNone', { name: sp.name, text: f ? (f[lang] || f.ko) : '' }, spotActs(sp));
+        }
+        if (topic[0] === 'swim') {
+          const beaches = ['gimnyeong', 'woljeong'].map((id) => SPOTS.find((s) => s.id === id)).filter(Boolean);
+          return A('swim', {}, beaches.map((s) => ({ label: `${s.emoji} ${s.name}`, act: `spot:${s.id}` })));
+        }
+      }
+      if (has(q, TIDE)) return A('tide');
+      if (has(q, RAIN)) {
+        const inside = ['museum', 'gimnyeongport'].map((id) => SPOTS.find((s) => s.id === id)).filter(Boolean);
+        return A('rain', {}, inside.map((s) => ({ label: `${s.emoji} ${s.name}`, act: `spot:${s.id}` })));
+      }
       // 유모차 + 카페 → 무장애 길 가까운 카페
       if (has(q, KW.stroller) && has(q, KW.cafe)) {
         const pts = FAC.paths.flatMap((p) => p.pts.map(([lat, lng]) => ({ lat, lng })));
@@ -4026,7 +4192,7 @@
       if (has(q, KW.hidden)) return A('hidden', { n: Hidden.count(), total: Hidden.total(), hints: join(Hidden.list().map((h) => Hidden.isFound(h.id) ? `✓ ${Hidden.txt(h).name}` : Hidden.txt(h).hint)) },
         [{ label: t('bot.act.hidden'), act: 'go:map' }]);
       if (has(q, KW.course) || has(q, KIDS)) {
-        const pick = has(q, KIDS) ? 'kids' : has(q, KW.history) ? 'history-deep' : 'haenyeo';
+        const pick = has(q, KIDS) ? 'kids' : 'haenyeo';
         const c = pick && COURSES.find((x) => x.id === pick);
         if (c) return A('course', { say: curText(c).say, title: c.title, t: fmtMin(c.minutes) }, [{ label: t('bot.act.course'), act: `course:${c.id}` }]);
         return A('courses', {}, CURATED().map((x) => ({ label: `${x.emoji} ${curText(x).chip}`, act: `course:${x.id}` })));
@@ -4539,10 +4705,10 @@
   // ⚠️ 서버가 없어서 지금은 글·댓글·공감이 '그 기기에만' 저장됩니다 (예시 글 TALK_SAMPLES 와 섞어서 보여 줌).
   //    다른 관광객과 실제로 주고받으려면 아래 Talk 의 store 부분(load/save)만 서버(Supabase·Firebase 등) 호출로 바꾸면 됩니다.
   const TALK_SAMPLES = [
-    { id: 's1', kind: 'tip', spot: 'jimibong', nick: '해돋이러버', emoji: '🌅', ago: 95, likes: 24,
-      text: '지미봉 일출 강추! 해 뜨기 40분 전에 출발하면 정상에서 성산일출봉 옆으로 해 올라오는 거 볼 수 있어요. 계단 가파르니 손전등 챙기세요.',
-      replies: [{ nick: '제주첫여행', text: '덕분에 우도 위로 해 뜨는 거 봤어요! 감사해요', ago: 40 }] },
-    { id: 's2', kind: 'ask', spot: 'sehwa', nick: '혼자여행중', emoji: '🎒', ago: 180, likes: 6,
+    { id: 's1', kind: 'tip', spot: 'jongdal', nick: '해돋이러버', emoji: '🌅', ago: 95, likes: 24,
+      text: '종달리 해변 일출 강추! 해 뜨기 전에 가면 우도와 성산일출봉 사이로 해 올라오는 거 볼 수 있어요. 새벽엔 바람이 차니 겉옷 챙기세요.',
+      replies: [{ nick: '제주첫여행', text: '덕분에 우도 옆으로 해 뜨는 거 봤어요! 감사해요', ago: 40 }] },
+    { id: 's2', kind: 'ask', spot: 'sehwamarket', nick: '혼자여행중', emoji: '🎒', ago: 180, likes: 6,
       text: '세화오일장은 매일 열리나요? 일정 맞춰 가고 싶어요.',
       replies: [{ nick: '구좌주민', text: '날짜 끝자리가 5랑 0인 날만 열려요. 오전에 가야 구경거리가 많아요.', ago: 150 }] },
     { id: 's3', kind: 'story', spot: 'woljeong', nick: 'Hannah', emoji: '🚲', ago: 60 * 26, likes: 31,
@@ -4550,12 +4716,12 @@
       replies: [] },
     { id: 's4', kind: 'ask', spot: null, nick: '유모차부대', emoji: '👶', ago: 60 * 30, likes: 9,
       text: '아이 둘이랑 가는데 숨비해안로 전체를 다 들르기엔 무리일까요?',
-      replies: [{ nick: '두아이아빠', text: '하루에 다 하면 지쳐요. 만장굴 → 김녕 물놀이 → 해녀박물관 정도만 해도 충분해요.', ago: 60 * 28 }] },
-    { id: 's5', kind: 'story', spot: 'byeolbangjin', nick: 'みか', emoji: '📷', ago: 60 * 50, likes: 18,
-      text: '別防鎮の城壁から見る海がきれいでした。解説士キャラと「一緒に一枚」も撮れました☀️',
+      replies: [{ nick: '두아이아빠', text: '하루에 다 하면 지쳐요. 김녕 물놀이 → 바릇잡이 체험 → 해녀박물관 정도만 해도 충분해요.', ago: 60 * 28 }] },
+    { id: 's5', kind: 'story', spot: 'museum', nick: 'みか', emoji: '📷', ago: 60 * 50, likes: 18,
+      text: '海女博物館の展望台から見る細花の海がきれいでした。解説士キャラと「一緒に一枚」も撮れました☀️',
       replies: [] },
-    { id: 's6', kind: 'tip', spot: 'hado', nick: '조용히걷기', emoji: '🤫', ago: 60 * 72, likes: 42,
-      text: '하도 바닷가 불턱이랑 탈의장은 해녀 삼춘들 일터예요. 물질 끝나고 쉬실 때 카메라 들이밀지 말고, 찍고 싶으면 꼭 먼저 여쭤봐요 🙏',
+    { id: 's6', kind: 'tip', spot: 'sehwa', nick: '조용히걷기', emoji: '🤫', ago: 60 * 72, likes: 42,
+      text: '세화 바닷가 불턱이랑 탈의장은 해녀 삼춘들 일터예요. 물질 끝나고 쉬실 때 카메라 들이밀지 말고, 찍고 싶으면 꼭 먼저 여쭤봐요 🙏',
       replies: [] },
     { id: 's7', kind: 'tip', spot: 'woljeong', nick: '주차고수', emoji: '🅿️', ago: 60 * 90, likes: 15,
       text: '월정리는 주말 오후에 주차 지옥이에요. 아침 일찍 가거나, 행원 쪽에 세우고 해안길 따라 걸어오세요.',

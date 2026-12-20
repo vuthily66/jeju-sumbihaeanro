@@ -1,6 +1,6 @@
 // 숨비해안로 앱 서비스 워커: 한 번 열면 앱 화면·사진을 폰에 저장해 두어 바닷가에서 신호가 약해도 열림.
 // 앱 파일을 고치면 VERSION 을 올리세요 (예: v2). 그래야 폰에 있는 옛 파일이 새 파일로 바뀝니다.
-const VERSION = 'v5';
+const VERSION = 'v7';
 const APP_CACHE = 'sumbihaeanro-app-' + VERSION;
 const RUNTIME_CACHE = 'sumbihaeanro-runtime';
 
@@ -11,7 +11,7 @@ const APP_FILES = [
   '../img/village.svg', '../img/stonewall.svg', '../img/hero-haenyeo.jpg', '../img/login-bg.jpg', '../img/splash-bg.jpg',
   '../img/guide/welcome.png', '../img/guide/explain.png', '../img/guide/point.png', '../img/guide/caution.png',
   '../img/guide/dol-hug.png', '../img/guide/dol-shh.png', '../img/guide/dol-wave.png',
-  '../img/spots/byeolbangjin.jpg', '../img/spots/museum.jpg', '../img/spots/sehwa-sea.jpg',
+  // 명소 사진(img/spots/)을 넣으면 여기에도 적으세요 (관광공사 사진만)
 ];
 
 // 인터넷에서 받아 두었다가 다시 쓰는 것: 지도 라이브러리·글꼴·위성 지도 조각

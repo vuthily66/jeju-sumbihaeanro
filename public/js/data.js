@@ -17,7 +17,7 @@ window.VILLAGE = {
   summary:
     '제주시 구좌읍 김녕해수욕장에서 종달리 두문포 교차로까지, 바다를 따라 이어지는 약 24.77km의 해안 도로입니다. ' +
     '2025년 11월 국토교통부가 처음 지정한 \'대한민국 관광도로\' 여섯 곳 가운데 하나로, 해녀가 물 위로 올라와 내쉬는 숨비소리에서 이름을 따왔습니다. ' +
-    '에메랄드빛 해변과 해녀 마을, 별방진과 오름을 차나 자전거로 잇고, 마음에 드는 구간은 걸어서 둘러보세요.',
+    '에메랄드빛 해변과 해녀 마을, 바닷가 오일장을 차나 자전거로 잇고, 마음에 드는 구간은 걸어서 둘러보세요.',
 };
 
 window.CATEGORIES = [
@@ -31,21 +31,6 @@ window.CATEGORIES = [
 
 // 서쪽(김녕) → 동쪽(종달) 순서. 마지막 만장굴은 근처 들르기
 window.SPOTS = [
-  {
-    id: 'gimnyeong',
-    name: '김녕해수욕장',
-    category: 'nature',
-    emoji: '🏖️',
-    short: '숨비해안로가 시작되는 하얀 모래와 에메랄드 바다',
-    narration:
-      '숨비해안로의 출발점, 김녕해수욕장입니다. 성세기해변이라고도 부릅니다. 조개껍질이 부서져 생긴 하얀 모래와 검은 현무암, 얕은 에메랄드빛 바다가 함께 어우러집니다. ' +
-      '김녕은 예부터 해녀가 많은 마을입니다. 물때가 맞으면 테왁을 띄우고 물질하는 해녀들을 볼 수도 있습니다. ' +
-      '여기서부터 종달리까지 약 25킬로미터, 바다를 왼쪽 어깨에 두고 동쪽으로 달려 보세요.',
-    detail: '숨비해안로의 서쪽 시작점입니다. 넓은 백사장과 얕은 바다로 여름 물놀이와 캠핑에 좋고, 주변에 해녀 마을이 있습니다.',
-    duration: 40,
-    lat: 33.5577, lng: 126.7592, approx: true,
-    video: 'video/gimnyeong-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 김녕해수욕장 영상
-  },
   {
     // 출처: 제주시 보도(2018, 김녕항 '아름다운 어항' 사업), 제주일보·제주매일 기사 (2022 개관, 해녀·바릇잡이 체험)
     id: 'gimnyeongport',
@@ -61,6 +46,21 @@ window.SPOTS = [
     duration: 30,
     lat: 33.5585, lng: 126.7505, approx: true,
     video: 'video/gimnyeong-fishery-center.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 센터 영상
+  },
+  {
+    id: 'gimnyeong',
+    name: '김녕해수욕장',
+    category: 'nature',
+    emoji: '🏖️',
+    short: '숨비해안로가 시작되는 하얀 모래와 에메랄드 바다',
+    narration:
+      '숨비해안로의 출발점, 김녕해수욕장입니다. 성세기해변이라고도 부릅니다. 조개껍질이 부서져 생긴 하얀 모래와 검은 현무암, 얕은 에메랄드빛 바다가 함께 어우러집니다. ' +
+      '김녕은 예부터 해녀가 많은 마을입니다. 물때가 맞으면 테왁을 띄우고 물질하는 해녀들을 볼 수도 있습니다. ' +
+      '여기서부터 종달리까지 약 25킬로미터, 바다를 왼쪽 어깨에 두고 동쪽으로 달려 보세요.',
+    detail: '숨비해안로의 서쪽 시작점입니다. 넓은 백사장과 얕은 바다로 여름 물놀이와 캠핑에 좋고, 주변에 해녀 마을이 있습니다.',
+    duration: 40,
+    lat: 33.5577, lng: 126.7592, approx: true,
+    video: 'video/gimnyeong-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 김녕해수욕장 영상
   },
   {
     id: 'woljeong',
@@ -108,24 +108,33 @@ window.SPOTS = [
   },
   {
     id: 'sehwa',
-    name: '세화해변·세화오일시장',
+    name: '세화해수욕장',
+    category: 'nature',
+    emoji: '🌊',
+    short: '하얀 모래와 옥빛 바다, 해녀 마을 앞 작은 해변',
+    narration:
+      '세화해수욕장입니다. 크지 않은 백사장 앞으로 옥빛 바다가 펼쳐지고, 물이 얕아 발을 담그고 쉬어 가기 좋습니다. ' +
+      '세화리는 해녀가 많은 마을입니다. 바다 쪽으로 주황색 테왁이 떠 있다면 물질하는 해녀들이니, 멀리서 조용히 지켜봐 주세요. ' +
+      '바로 옆에는 닷새마다 서는 세화민속오일장이, 언덕 위에는 제주해녀박물관이 있습니다.',
+    detail: '아담한 백사장과 얕은 옥빛 바다가 있는 해변입니다. 바로 옆에 세화민속오일장, 가까이에 제주해녀박물관이 있습니다.',
+    duration: 30,
+    lat: 33.5254, lng: 126.8597, approx: true,
+    video: 'video/sehwa-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 세화해수욕장 영상
+  },
+  {
+    id: 'sehwamarket',
+    name: '세화민속오일장',
     category: 'house',
     emoji: '🧺',
-    short: '푸른 해변 앞에 닷새마다 서는 바닷가 장터',
+    short: '해변 앞에 닷새마다 서는 바닷가 장터',
     narration:
-      '세화해변과 세화민속오일시장입니다. 장은 날짜 끝자리가 5와 0인 날, 닷새마다 바닷가 바로 앞에서 열립니다. ' +
+      '세화민속오일장입니다. 장은 날짜 끝자리가 5와 0인 날, 닷새마다 바닷가 바로 앞에서 열립니다. ' +
       '1932년 1월, 하도리와 세화리 해녀들이 일제의 수탈에 맞서 행진한 곳이 바로 이 세화 장터였습니다. 우리나라에서 가장 큰 여성 항일운동, 제주해녀항일운동입니다. ' +
       '장날이라면 해녀들이 잡은 해산물과 구좌 당근, 제주 먹거리를 구경해 보세요.',
-    detail: '날짜 끝자리 5·0인 날 열리는 오일장과 해변이 붙어 있습니다. 1932년 해녀항일운동의 시위 장소였습니다.',
+    detail: '날짜 끝자리가 5·0인 날(5·10·15·20·25·30일) 열리는 오일장입니다. 오전에 가야 구경거리가 많습니다. 1932년 해녀항일운동의 시위 장소였습니다.',
     duration: 40,
-    lat: 33.5254, lng: 126.8597, approx: true,
-    image: 'img/spots/sehwa-sea.jpg',
-    credit: '사진: 해녀박물관 전망대에서 본 세화 바다 — Sgroey · CC BY-SA 4.0 · Wikimedia Commons',
-    // 영상이 여러 개면 카드·명소 화면 위에 버튼이 생겨 골라 볼 수 있음 (첫 번째가 먼저 재생)
-    video: [
-      { src: 'video/sehwa-beach.mp4', label: { ko: '세화해변', en: 'Beach', zh: '海边', ja: 'ビーチ', vi: 'Bãi biển' } },
-      { src: 'video/sehwa-market.mp4', label: { ko: '오일장', en: '5-day market', zh: '五日集市', ja: '五日市', vi: 'Chợ phiên' } },
-    ],
+    lat: 33.5262, lng: 126.8575, approx: true,
+    video: 'video/sehwa-market.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 오일장 영상
   },
   {
     id: 'museum',
@@ -140,9 +149,6 @@ window.SPOTS = [
     detail: '해녀의 역사·생활·신앙·공동체를 전시하는 박물관입니다. 관람 09:00~18:00, 매주 월요일 휴관 (공식 사이트 기준). 해녀박물관에서 출발하는 걷기 길 \'숨비소리길\'(약 5.6km)도 있습니다.',
     duration: 60,
     lat: 33.52428, lng: 126.86291, // 비짓제주 좌표
-    image: 'img/spots/museum.jpg',
-    credit: '사진: Vanbasten 23 · CC BY-SA 3.0 · Wikimedia Commons',
-    videos: ['sumbiTrail', 'bulteok'],
     video: 'video/haenyeo-museum.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 해녀박물관 영상
   },
   {
@@ -158,8 +164,6 @@ window.SPOTS = [
     detail: '1510년 왜구 방어를 위해 쌓은 진성으로 둘레 약 1,008m, 높이 약 3.5m입니다. 제주도 기념물 제24호.',
     duration: 20,
     lat: 33.5235, lng: 126.894, approx: true,
-    image: 'img/spots/byeolbangjin.jpg',
-    credit: '사진: 제주특별자치도(2021) · 공공누리 제1유형 · kogl.or.kr',
   },
   {
     id: 'hado',
@@ -235,17 +239,136 @@ window.SPOTS = [
   },
 ];
 
-// 명소 화면의 '영상으로 보기' (유튜브 공식 채널 영상을 퍼가기 플레이어로 재생, 파일은 앱에 넣지 않음)
-window.VIDEOS = {
-  sumbiTrail: {
-    yt: 'SUYOwupF7XM', min: 7, by: '해녀박물관 (HAENYEO MUSEUM)',
-    ko: '해녀박물관에서 출발하는 숨비소리길 (영어 자막)', en: 'The Sumbisori Trail from the Haenyeo Museum (English subtitles)', zh: '从海女博物馆出发的 Sumbisori 小路（英文字幕）', ja: '海女博物館から歩くスムビソリの道（英語字幕）', vi: 'Đường Sumbisori từ Bảo tàng Hải nữ (phụ đề tiếng Anh)',
+// ── 앱에 보이는 명소 = 팀이 해안로를 직접 돌며 정한 8곳 (2026-12-20) ──
+// 김녕수산문화복합센터 · 김녕해수욕장 · 월정리 · 평대리 · 세화해수욕장 · 세화민속오일장 · 해녀박물관 · 종달리
+// 아래 6곳은 글을 지우지 않고 SPOTS_OFF 로 빼 둠 — 다시 보이게 하려면 이 목록에서 id 를 지우면 됨
+const SPOTS_OFF_IDS = ['haengwon', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'manjanggul'];
+window.SPOTS_OFF = window.SPOTS.filter((s) => SPOTS_OFF_IDS.includes(s.id));
+window.SPOTS = window.SPOTS.filter((s) => !SPOTS_OFF_IDS.includes(s.id));
+// ── 명소별 자주 묻는 정보 (해설사 챗봇이 "몇 시까지?", "얼마?", "수영돼?" 같은 질문에 이 글로 답함) ──
+// · 주제: hours 운영·장날 · fee 요금 · booking 예약 · exp 체험 · swim 물놀이 · sunrise 해돋이
+// · 없는 주제를 물으면 "아직 앱에 없으니 방문 전 확인" 이라고 답함 — 모르는 건 지어내지 않게 비워 둠
+// 출처 (2026-12-20 확인):
+//   해녀박물관 — 공식 누리집 관람안내 jeju.go.kr/haenyeo/exhibit/guide.htm
+//   세화오일장 — 한국관광공사 VisitKorea(08:00~14:00, 가게마다 다름), jeju.com(~15:00) → '오후 2~3시'로 적음
+//   지정 해수욕장 — 2026년 6/24~9/6, 10:00~19:00 (세계일보 2026.6.23, 트위그24 2026.5.10)
+//     김녕·월정이 지정 해수욕장인 것은 jeju.com 목록 기준(공식 고시 원문 미확인). 세화는 지정 아님, 평대는 확인 안 됨
+//   김녕수산문화복합센터 — 체험 일정·예약 방법은 공개 자료에서 확인하지 못함 (센터·어촌계에 확인 후 채우세요)
+// ⚠️ 해마다 바뀌는 정보(개장 기간·요금)는 매년 확인해서 고치세요.
+const SEA_SEASON = {
+  ko: '제주 지정 해수욕장은 여름에만 개장해요 (2026년은 6월 24일~9월 6일, 10:00~19:00).',
+  en: 'Jeju’s designated beaches open only in summer (2026: 24 June – 6 September, 10:00–19:00).',
+  zh: '济州指定海水浴场只在夏季开放（2026年为6月24日至9月6日，10:00~19:00）。',
+  ja: '済州の指定海水浴場は夏だけ開場します（2026年は6月24日〜9月6日、10:00〜19:00）。',
+  vi: 'Các bãi tắm được chỉ định ở Jeju chỉ mở vào mùa hè (năm 2026: 24/6 – 6/9, 10:00–19:00).',
+};
+const swimOpen = (extra = {}) => Object.fromEntries(Object.keys(SEA_SEASON).map((l) => [l, ({
+  ko: `지정 해수욕장이라 개장 기간에는 안전요원이 있어요. ${SEA_SEASON.ko} 개장 기간이 아닐 때는 물에 깊이 들어가지 마세요.`,
+  en: `It’s a designated beach, so lifeguards are on duty during the season. ${SEA_SEASON.en} Outside the season, please don’t go in deep.`,
+  zh: `这里是指定海水浴场，开放期间有救生员。${SEA_SEASON.zh}非开放期间请不要下到深水。`,
+  ja: `指定海水浴場なので、開場期間はライフガードがいます。${SEA_SEASON.ja}期間外は深いところに入らないでください。`,
+  vi: `Đây là bãi tắm được chỉ định nên mùa mở cửa có nhân viên cứu hộ. ${SEA_SEASON.vi} Ngoài mùa, xin đừng xuống chỗ sâu.`,
+})[l] + (extra[l] ? ' ' + extra[l] : '')]));
+const swimNoGuard = {
+  ko: '안전요원이 있는 지정 해수욕장이 아니에요. 물이 얕아도 발을 담그는 정도로 즐기고, 아이는 꼭 곁에서 지켜봐 주세요.',
+  en: 'This is not a designated beach with lifeguards. Even though it’s shallow, just paddle, and keep children close.',
+  zh: '这里不是有救生员的指定海水浴场。即使水浅，也只在岸边玩水就好，请看好孩子。',
+  ja: 'ライフガードのいる指定海水浴場ではありません。浅くても足をひたす程度にして、子どもからは目を離さないでください。',
+  vi: 'Đây không phải bãi tắm được chỉ định có cứu hộ. Dù nước nông, chỉ nên ngâm chân và luôn để mắt tới trẻ nhỏ.',
+};
+const freeBeach = {
+  ko: '해변은 입장료 없이 누구나 갈 수 있어요. 주차는 지도에서 가까운 주차장을 확인하세요.',
+  en: 'The beach is free for everyone. Check the map for nearby parking.',
+  zh: '海边免费开放。附近停车场请在地图上查看。',
+  ja: 'ビーチは誰でも無料で入れます。近くの駐車場は地図で確認してください。',
+  vi: 'Bãi biển miễn phí cho mọi người. Xem bãi đỗ xe gần nhất trên bản đồ nhé.',
+};
+window.SPOT_FAQ = {
+  gimnyeongport: {
+    exp: {
+      ko: '김녕 어촌계가 해녀 체험·바릇잡이·낚시 같은 바다 체험을 운영한다고 알려져 있어요. 다만 지금 일정과 예약 방법은 앱에서 확인하지 못했어요. 물때와 날씨에 따라 달라지니 방문 전에 꼭 문의하세요.',
+      en: 'The Gimnyeong fishing village is known to run sea experiences here, like haenyeo diving, rock-pool foraging and fishing. We couldn’t confirm the current schedule or how to book, and it changes with tides and weather, so please ask before you go.',
+      zh: '据了解，金宁渔村会在这里运营海女体验、赶海、钓鱼等海洋体验。但目前的日程和预约方式我们还没能确认，而且会随潮水和天气变化，出发前请务必咨询。',
+      ja: '金寧の漁村契が、海女体験・磯遊び・釣りなどの海の体験を運営していると知られています。ただ、今の日程や予約方法はアプリでは確認できていません。潮や天気で変わるので、行く前に必ず問い合わせてください。',
+      vi: 'Nghe nói hợp tác xã làng chài Gimnyeong tổ chức các trải nghiệm biển ở đây như lặn cùng hải nữ, bắt ốc bãi đá, câu cá. Nhưng lịch và cách đặt chỗ hiện tại chúng mình chưa xác nhận được, lại thay đổi theo thủy triều và thời tiết, nên hãy hỏi trước khi đến nhé.',
+    },
   },
-  bulteok: {
-    yt: 'Y1D_MMn4UNw', min: 4, by: '해녀박물관',
-    ko: '숨비소리 — 해녀박물관 불턱 영상', en: 'Sumbisori — bulteok film from the Haenyeo Museum', zh: '海女的呼吸声——海女博物馆“不特”影像', ja: 'スムビソリ — 海女博物館のプルトク映像', vi: 'Sumbisori — phim về bulteok của Bảo tàng Hải nữ',
+  gimnyeong: { swim: swimOpen(), fee: freeBeach },
+  woljeong: {
+    swim: swimOpen({
+      ko: '7월 15일~8월 15일에는 저녁 8시까지 열어요.', en: 'From 15 July to 15 August it stays open until 20:00.',
+      zh: '7月15日至8月15日延长到晚上8点。', ja: '7月15日〜8月15日は夜8時まで開いています。', vi: 'Từ 15/7 đến 15/8 mở đến 20:00.',
+    }),
+    fee: freeBeach,
+  },
+  pyeongdae: {
+    swim: {
+      ko: '평대는 안전요원이 있는 지정 해수욕장으로 확인되지 않았어요. 물이 얕고 잔잔하지만 발을 담그는 정도로 즐기고, 아이는 꼭 곁에서 지켜봐 주세요.',
+      en: 'We couldn’t confirm that Pyeongdae is a designated beach with lifeguards. The water is shallow and calm, but just paddle and keep children close.',
+      zh: '我们没能确认坪岱是有救生员的指定海水浴场。水浅又平静，但只在岸边玩水就好，请看好孩子。',
+      ja: '坪岱がライフガードのいる指定海水浴場かは確認できていません。浅くて穏やかですが、足をひたす程度にして、子どもからは目を離さないでください。',
+      vi: 'Chúng mình chưa xác nhận được Pyeongdae có phải bãi tắm chỉ định có cứu hộ không. Nước nông và êm, nhưng chỉ nên ngâm chân và để mắt tới trẻ nhỏ.',
+    },
+    fee: freeBeach,
+  },
+  sehwa: { swim: swimNoGuard, fee: freeBeach },
+  sehwamarket: {
+    hours: {
+      ko: '날짜 끝자리가 5와 0인 날(5·10·15·20·25·30일)에만 열려요. 아침 8시쯤 열고, 오후 2~3시면 많은 가게가 문을 닫아요. 구경거리가 많은 오전에 가세요.',
+      en: 'It opens only on dates ending in 5 or 0 (the 5th, 10th, 15th, 20th, 25th and 30th). Stalls open around 8:00 and many close by 14:00–15:00, so go in the morning.',
+      zh: '只在日期尾数为5和0的日子开市（5、10、15、20、25、30日）。早上8点左右开门，下午2~3点很多摊位就收了，建议上午去。',
+      ja: '日付の末尾が5と0の日（5・10・15・20・25・30日）だけ開きます。朝8時ごろに始まり、午後2〜3時には多くの店が閉まるので、午前中に行きましょう。',
+      vi: 'Chợ chỉ họp vào ngày có chữ số cuối là 5 hoặc 0 (ngày 5, 10, 15, 20, 25, 30). Mở khoảng 8:00, nhiều sạp đóng lúc 14:00–15:00, nên hãy đi buổi sáng.',
+    },
+    fee: {
+      ko: '구경은 무료예요. 현금을 조금 챙기면 장보기가 편해요.', en: 'Browsing is free. A little cash makes shopping easier.',
+      zh: '逛集市免费。带点现金买东西更方便。', ja: '見て回るのは無料です。現金を少し持っていくと買い物が楽です。', vi: 'Đi xem miễn phí. Mang theo ít tiền mặt sẽ tiện mua sắm hơn.',
+    },
+  },
+  museum: {
+    hours: {
+      ko: '관람 09:00~18:00, 표는 17:00까지 팔아요. 매주 월요일(월요일이 공휴일이면 다음 평일), 1월 1일, 설날·추석에는 쉬어요.',
+      en: 'Open 09:00–18:00; tickets are sold until 17:00. Closed every Monday (the next weekday if Monday is a holiday), 1 January, and Seollal and Chuseok.',
+      zh: '开放时间09:00~18:00，17:00停止售票。每周一（周一逢公休日则顺延至下一个工作日）、1月1日、春节和中秋休馆。',
+      ja: '観覧は09:00〜18:00、チケット販売は17:00まで。毎週月曜（祝日の場合は翌平日）、1月1日、旧正月・秋夕は休館です。',
+      vi: 'Mở cửa 09:00–18:00, bán vé đến 17:00. Đóng cửa thứ Hai hằng tuần (nếu thứ Hai là ngày lễ thì nghỉ ngày thường kế tiếp), ngày 1/1, Tết âm lịch và Chuseok.',
+    },
+    fee: {
+      ko: '어른(25~64세) 1,100원, 청소년(13~24세)·군인 500원이에요. 12세 이하와 65세 이상은 무료예요. 제주도민은 신분증을 보여 주면 반값이에요.',
+      en: 'Adults (25–64) ₩1,100, youth (13–24) and soldiers ₩500. Free for ages 12 and under and 65 and over. Jeju residents pay half with ID.',
+      zh: '成人（25~64岁）1,100韩元，青少年（13~24岁）和军人500韩元。12岁以下及65岁以上免费。济州居民出示证件半价。',
+      ja: '大人（25〜64歳）1,100ウォン、青少年（13〜24歳）・軍人500ウォン。12歳以下と65歳以上は無料。済州島民は身分証の提示で半額です。',
+      vi: 'Người lớn (25–64 tuổi) 1.100 won, thanh thiếu niên (13–24 tuổi) và quân nhân 500 won. Miễn phí cho trẻ từ 12 tuổi trở xuống và người từ 65 tuổi. Cư dân Jeju xuất trình giấy tờ được giảm nửa giá.',
+    },
+    booking: {
+      ko: '개인 관람은 예약 없이 가면 돼요. 단체 관람 등은 박물관(064-782-9898)에 문의하세요.',
+      en: 'No booking is needed for individual visits. For groups, contact the museum (064-782-9898).',
+      zh: '个人参观无需预约。团体参观请咨询博物馆（064-782-9898）。',
+      ja: '個人の観覧は予約なしで大丈夫です。団体などは博物館（064-782-9898）に問い合わせてください。',
+      vi: 'Tham quan cá nhân không cần đặt trước. Đi theo đoàn thì liên hệ bảo tàng (064-782-9898).',
+    },
+  },
+  jongdal: {
+    sunrise: {
+      ko: '네! 종달리 바닷가는 동쪽 바다를 바라보고 있어서 우도와 성산일출봉 쪽으로 해가 떠요. 해 뜨는 시각은 계절마다 다르니 날씨 앱에서 확인하고, 새벽엔 바람이 차니 겉옷을 챙기세요.',
+      en: 'Yes! Jongdal-ri’s shore faces the eastern sea, so the sun rises toward Udo and Seongsan Ilchulbong. Sunrise time changes by season, so check a weather app, and bring a jacket for the chilly dawn wind.',
+      zh: '可以！终达里海边面朝东边的大海，太阳从牛岛和城山日出峰方向升起。日出时间随季节变化，请在天气应用里确认，清晨风凉记得带外套。',
+      ja: 'はい！終達里の海辺は東の海に面していて、牛島と城山日出峰の方から日が昇ります。日の出の時刻は季節で変わるので天気アプリで確認を。明け方は風が冷たいので上着を持っていきましょう。',
+      vi: 'Có chứ! Bờ biển Jongdal-ri hướng ra biển phía đông nên mặt trời mọc phía Udo và Seongsan Ilchulbong. Giờ mặt trời mọc thay đổi theo mùa, hãy xem ứng dụng thời tiết, và mang áo khoác vì gió sáng sớm khá lạnh.',
+    },
+    swim: swimNoGuard,
+    fee: freeBeach,
   },
 };
+
+// 빈 분류(역사·오름)는 칩에서 숨김
+window.CATEGORIES = window.CATEGORIES.filter((c) => c.id === 'all' || window.SPOTS.some((s) => s.category === c.id));
+
+// 명소 화면의 '영상으로 보기' (유튜브 영상을 퍼가기 플레이어로 재생, 파일은 앱에 넣지 않음)
+// ⚠️ 사진·유튜브 영상은 관광공사 것만 씀 (앱 주인 결정, 2026-12-20). 해녀박물관 채널 영상 2개는 그래서 뺐음.
+// 관광공사 공식 채널 영상을 넣을 때: 아래처럼 적고, 명소에 videos: ['아이디'] 를 붙이면 됨
+//   예) kto1: { yt: '유튜브 영상 ID', min: 3, by: '한국관광공사', ko: '제목', en: 'Title', zh: '…', ja: '…', vi: '…' },
+window.VIDEOS = {};
 
 // 기본 코스 (코스 탭) — 24.77km 도로라 전체는 차·자전거로, 구간은 걷거나 천천히 달리기
 // · minutes: 이동 + 머무는 시간을 사람이 어림한 값 (없으면 명소 머무는 시간만 더함)
@@ -253,20 +376,20 @@ window.COURSES = [
   {
     id: 'full',
     title: '숨비해안로 전체 (차·자전거)',
-    desc: '김녕해수욕장에서 종달 두문포까지 약 24.77km. 차로 반나절, 자전거로 하루',
-    stops: ['gimnyeong', 'woljeong', 'haengwon', 'pyeongdae', 'sehwa', 'museum', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'jongdal'],
+    desc: '김녕수산문화복합센터에서 종달리 해변까지, 팀이 고른 8곳. 차로 반나절, 자전거로 하루',
+    stops: ['gimnyeongport', 'gimnyeong', 'woljeong', 'pyeongdae', 'sehwa', 'sehwamarket', 'museum', 'jongdal'],
   },
   {
     id: 'west',
     title: '서쪽 구간: 에메랄드 해변길',
-    desc: '김녕 → 월정 → 행원 → 평대 → 세화, 해변과 풍차를 잇는 약 13km',
-    stops: ['gimnyeong', 'woljeong', 'haengwon', 'pyeongdae', 'sehwa'],
+    desc: '김녕수산문화복합센터 → 김녕 → 월정 → 평대, 해변과 풍차를 잇는 길',
+    stops: ['gimnyeongport', 'gimnyeong', 'woljeong', 'pyeongdae'],
   },
   {
     id: 'east',
-    title: '동쪽 구간: 해녀 마을과 땅끝 오름',
-    desc: '해녀박물관 → 별방진 → 하도 → 토끼섬 → 지미봉 → 종달, 약 11km',
-    stops: ['museum', 'byeolbangjin', 'hado', 'tokkiseom', 'jimibong', 'jongdal'],
+    title: '동쪽 구간: 해녀 마을과 오일장',
+    desc: '세화해수욕장 → 세화민속오일장 → 해녀박물관 → 종달리 해변',
+    stops: ['sehwa', 'sehwamarket', 'museum', 'jongdal'],
   },
 ];
 // 자전거로 갈 수 있는 코스: 코스 화면·지도에서 자전거 대여소(FACILITIES.bikes)를 함께 보여 줌
@@ -278,49 +401,36 @@ window.COURSES = [
 // · cur: 칩 이름 · 핵심 포인트 3줄 · 해설사 안내 멘트 (ko·en·zh·ja·vi — 멘트는 음성으로도 읽음)
 window.COURSES.push(
   {
-    id: 'kids', curated: true, emoji: '👶', color: '#2f9e6a', pose: 'welcome', minutes: 300,
-    title: '아이와 함께하는 바다·동굴 코스',
-    desc: '용암동굴 탐험, 얕은 해변 물놀이, 해녀박물관까지 하루',
-    stops: ['manjanggul', 'gimnyeong', 'sehwa', 'museum'],
+    id: 'kids', curated: true, emoji: '👶', color: '#2f9e6a', pose: 'welcome', minutes: 240,
+    title: '아이와 함께하는 바다 놀이 코스',
+    desc: '얕은 해변 물놀이, 바릇잡이 체험, 해녀박물관까지 하루',
+    stops: ['gimnyeongport', 'gimnyeong', 'sehwa', 'museum'],
     cur: {
-      ko: { chip: '아이와 함께', points: ['서늘한 용암동굴 만장굴 탐험', '얕고 잔잔한 김녕 바다 물놀이', '해녀박물관 어린이 눈높이 전시'], say: '동굴 탐험하고, 바다에서 첨벙첨벙 놀고, 해녀 이야기까지! 아이들이 좋아하는 것만 골랐어요.' },
-      en: { chip: 'With kids', points: ['Explore the cool Manjanggul lava tube', 'Splash in the calm, shallow Gimnyeong sea', 'Kid-friendly exhibits at the Haenyeo Museum'], say: 'A cave adventure, splashing in the sea and haenyeo stories — I picked only the things kids love!' },
-      zh: { chip: '亲子路线', points: ['探访凉爽的熔岩洞窟万丈窟', '在浅而平静的金宁海边戏水', '海女博物馆的亲子展览'], say: '探洞、玩水，再听海女的故事！我只挑了孩子们喜欢的地方哦。' },
-      ja: { chip: '子どもと一緒に', points: ['ひんやり涼しい溶岩洞窟・万丈窟を探検', '浅くて穏やかな金寧の海で水遊び', '海女博物館で子ども向けの展示'], say: '洞窟探検に海遊び、そして海女のお話まで！子どもが喜ぶものだけ選びました。' },
-      vi: { chip: 'Cùng trẻ nhỏ', points: ['Khám phá hang dung nham mát lạnh Manjanggul', 'Nghịch nước ở biển Gimnyeong nông và êm', 'Triển lãm dễ hiểu cho trẻ ở Bảo tàng Hải nữ'], say: 'Thám hiểm hang, té nước ngoài biển và nghe chuyện hải nữ — mình chỉ chọn những gì trẻ con thích thôi!' },
+      ko: { chip: '아이와 함께', points: ['얕고 잔잔한 김녕 바다 물놀이', '김녕수산문화복합센터 바릇잡이 체험', '해녀박물관 어린이 눈높이 전시'], say: '바다에서 첨벙첨벙 놀고, 바릇잡이로 바다 생물도 만나고, 해녀 이야기까지! 아이들이 좋아하는 것만 골랐어요.' },
+      en: { chip: 'With kids', points: ['Splash in the calm, shallow Gimnyeong sea', 'Rock-pool foraging at the Gimnyeong Fishery Center', 'Kid-friendly exhibits at the Haenyeo Museum'], say: 'Splashing in the sea, finding sea creatures in the rock pools and haenyeo stories — I picked only the things kids love!' },
+      zh: { chip: '亲子路线', points: ['在浅而平静的金宁海边戏水', '金宁水产文化综合中心的赶海体验', '海女博物馆的亲子展览'], say: '玩水、赶海找海洋小生物，再听海女的故事！我只挑了孩子们喜欢的地方哦。' },
+      ja: { chip: '子どもと一緒に', points: ['浅くて穏やかな金寧の海で水遊び', '金寧水産文化複合センターで磯遊び体験', '海女博物館で子ども向けの展示'], say: '海遊びに磯の生きもの探し、そして海女のお話まで！子どもが喜ぶものだけ選びました。' },
+      vi: { chip: 'Cùng trẻ nhỏ', points: ['Nghịch nước ở biển Gimnyeong nông và êm', 'Bắt ốc bãi đá ở Trung tâm Văn hóa Thủy sản Gimnyeong', 'Triển lãm dễ hiểu cho trẻ ở Bảo tàng Hải nữ'], say: 'Té nước ngoài biển, tìm sinh vật biển trong vũng đá và nghe chuyện hải nữ — mình chỉ chọn những gì trẻ con thích thôi!' },
     },
   },
   {
     id: 'haenyeo', curated: true, emoji: '🤿', color: '#1f7fb3', pose: 'point', minutes: 180,
     title: '해녀의 바다 따라가기',
-    desc: '해녀들이 행진한 세화 장터에서 박물관, 해녀 마을 하도까지',
-    stops: ['sehwa', 'museum', 'byeolbangjin', 'hado'],
+    desc: '김녕 해녀 체험에서 해녀들이 행진한 세화 장터, 해녀박물관까지',
+    stops: ['gimnyeongport', 'sehwamarket', 'museum'],
     cur: {
-      ko: { chip: '해녀의 바다', points: ['1932년 해녀들이 행진한 세화 장터', '해녀의 삶을 담은 해녀박물관', '불턱이 남은 해녀 마을 하도리'], say: '숨비해안로라는 이름을 준 해녀 삼춘들의 바다예요. 물질하는 테왁이 보이면 숨비소리에 귀 기울여 보세요!' },
-      en: { chip: 'The haenyeo’s sea', points: ['Sehwa market, where divers marched in 1932', 'The Haenyeo Museum and the divers’ lives', 'Hado, a diving village with old bulteok'], say: 'This is the sea of the haenyeo who gave the road its name. If you spot an orange tewak float, listen for the sumbisori!' },
-      zh: { chip: '海女的大海', points: ['1932年海女游行的细花集市', '讲述海女生活的海女博物馆', '留有“不特”的海女村下道里'], say: '这是给这条路起名的海女们的大海。看到海上的橙色浮球，就仔细听听Sumbi声吧！' },
-      ja: { chip: '海女の海', points: ['1932年に海女が行進した細花の市', '海女の暮らしを伝える海女博物館', 'プルトクが残る海女の村・下道里'], say: 'この道に名前をくれた海女さんたちの海です。テワクが浮かんでいたら、スムビソリに耳をすませてみて！' },
-      vi: { chip: 'Biển của hải nữ', points: ['Chợ Sehwa, nơi hải nữ tuần hành năm 1932', 'Bảo tàng Hải nữ kể về cuộc đời họ', 'Làng hải nữ Hado còn giữ những bulteok'], say: 'Đây là biển của các hải nữ đã đặt tên cho con đường. Thấy phao tewak cam nổi trên biển thì lắng nghe tiếng sumbisori nhé!' },
-    },
-  },
-  {
-    id: 'history-deep', curated: true, emoji: '🌋', color: '#6b4fd8', pose: 'explain', minutes: 300,
-    title: '화산섬과 역사 코스',
-    desc: '용암동굴에서 광해군의 포구, 항일 장터, 별방진, 땅끝 오름까지',
-    stops: ['manjanggul', 'haengwon', 'sehwa', 'byeolbangjin', 'jimibong'],
-    cur: {
-      ko: { chip: '화산섬과 역사', points: ['세계자연유산 용암동굴 만장굴', '광해군이 유배 와 닿은 행원 포구', '왜구를 막은 별방진과 지미봉 봉수대'], say: '화산이 만든 동굴부터, 바다를 지키던 성과 봉수대까지. 이 바다에 쌓인 시간을 따라가 볼까요?' },
-      en: { chip: 'Volcano & history', points: ['Manjanggul, a World Heritage lava tube', 'Haengwon port, where exiled King Gwanghaegun landed', 'Byeolbangjin fort and the Jimibong beacon'], say: 'From a cave the volcano made to the forts and beacons that guarded this sea — shall we follow the layers of time?' },
-      zh: { chip: '火山岛与历史', points: ['世界自然遗产熔岩洞窟万丈窟', '光海君流放登岸的杏源浦口', '抵御倭寇的别防镇与地尾峰烽燧'], say: '从火山造出的洞窟，到守护大海的城池和烽燧台，一起追寻这片海积累的时光吧？' },
-      ja: { chip: '火山島と歴史', points: ['世界自然遺産の溶岩洞窟・万丈窟', '流刑の光海君が着いた杏源の港', '倭寇を防いだ別防鎮と地尾峰の烽燧'], say: '火山がつくった洞窟から、海を守った城と烽火台まで。この海に積もった時間をたどってみましょうか？' },
-      vi: { chip: 'Đảo núi lửa & lịch sử', points: ['Manjanggul, hang dung nham Di sản Thế giới', 'Bến Haengwon, nơi vua Gwanghaegun bị đày cập bến', 'Thành Byeolbangjin và đài lửa trên Jimibong'], say: 'Từ hang động do núi lửa tạo nên đến thành lũy và đài lửa canh giữ biển — cùng lần theo những lớp thời gian nhé?' },
+      ko: { chip: '해녀의 바다', points: ['해녀 체험을 하는 김녕수산문화복합센터', '1932년 해녀들이 행진한 세화 장터', '해녀의 삶을 담은 해녀박물관'], say: '숨비해안로라는 이름을 준 해녀 삼춘들의 바다예요. 물질하는 테왁이 보이면 숨비소리에 귀 기울여 보세요!' },
+      en: { chip: 'The haenyeo’s sea', points: ['Try haenyeo diving at the Gimnyeong Fishery Center', 'Sehwa market, where divers marched in 1932', 'The Haenyeo Museum and the divers’ lives'], say: 'This is the sea of the haenyeo who gave the road its name. If you spot an orange tewak float, listen for the sumbisori!' },
+      zh: { chip: '海女的大海', points: ['可体验海女生活的金宁水产文化综合中心', '1932年海女游行的细花集市', '讲述海女生活的海女博物馆'], say: '这是给这条路起名的海女们的大海。看到海上的橙色浮球，就仔细听听Sumbi声吧！' },
+      ja: { chip: '海女の海', points: ['海女体験ができる金寧水産文化複合センター', '1932年に海女が行進した細花の市', '海女の暮らしを伝える海女博物館'], say: 'この道に名前をくれた海女さんたちの海です。テワクが浮かんでいたら、スムビソリに耳をすませてみて！' },
+      vi: { chip: 'Biển của hải nữ', points: ['Trải nghiệm hải nữ ở Trung tâm Văn hóa Thủy sản Gimnyeong', 'Chợ Sehwa, nơi hải nữ tuần hành năm 1932', 'Bảo tàng Hải nữ kể về cuộc đời họ'], say: 'Đây là biển của các hải nữ đã đặt tên cho con đường. Thấy phao tewak cam nổi trên biển thì lắng nghe tiếng sumbisori nhé!' },
     },
   },
 );
 
 // ── 코스 대표 사진 (명소 id → 그 명소의 사진을 홈 '추천 코스' 카드에 크게 씀) ──
 // 명소 사진(image)을 넣으면 카드에 나옴. 사진이 없으면 이모지 카드로 보임
-const COURSE_COVER = { full: 'sehwa', west: 'sehwa', east: 'byeolbangjin', kids: 'museum', haenyeo: 'museum', 'history-deep': 'byeolbangjin' };
+const COURSE_COVER = { full: 'sehwa', west: 'woljeong', east: 'museum', kids: 'gimnyeong', haenyeo: 'museum' };
 window.COURSES.forEach((c) => { c.cover = c.cover || COURSE_COVER[c.id]; });
 
 // ── 편의시설 (지도 레이어) ──
@@ -495,7 +605,7 @@ window.SAMCHUN = [
 window.STAMP_TOUR = {
   radius: 80,
   maxAccuracy: 60,
-  spots: ['gimnyeong', 'woljeong', 'sehwa', 'museum', 'byeolbangjin', 'jimibong'],
+  spots: ['gimnyeongport', 'gimnyeong', 'woljeong', 'pyeongdae', 'sehwa', 'sehwamarket', 'museum', 'jongdal'],
   couponDays: 30,
   rewards: [
     { id: 'cafe', emoji: '☕', color: '#1f7fb3' },
@@ -522,7 +632,7 @@ window.QUIZZES = [
       story: 'Chính xác! Tên đường ghép chữ "sumbi" của hải nữ với "đường ven biển". Tháng 11/2025, đây là một trong sáu con đường đầu tiên được Bộ Đất đai Hàn Quốc chọn làm "Đường du lịch Hàn Quốc".' },
   },
   {
-    id: 'q-museum', spot: 'sehwa', answer: 'O', points: 100,
+    id: 'q-museum', spot: 'sehwamarket', answer: 'O', points: 100,
     ko: { hook: '해녀들이 일어선 날', q: '1932년 해녀항일운동은 세화 장날에 하도리 해녀들의 시위로 시작되었다.',
       story: '정답이에요! 1932년 1월 7일 세화 장날, 하도리 해녀 300여 명이 일제의 수탈에 맞서 첫 시위를 벌였어요. 해녀어업조합이 해녀들의 몫을 빼앗는 기관이 되어 버렸기 때문이에요. 해녀박물관 입구의 기념탑이 바로 그 해녀들을 기려요.' },
     en: { hook: 'The day the divers rose up', q: 'The 1932 Haenyeo Anti-Japanese Movement began with a protest by Hado divers on Sehwa market day.',
@@ -587,6 +697,8 @@ window.QUIZZES = [
       story: 'Đúng rồi! Năm 2007, hệ thống hang dung nham Geomunoreum cùng núi Hallasan và Seongsan Ilchulbong trở thành Di sản Thiên nhiên Thế giới; Manjanggul là hang tiêu biểu nhất. Cuối đoạn mở cửa có cột dung nham cao khoảng 7,6 m.' },
   },
 ];
+// 앱에서 뺀 명소(SPOTS_OFF)의 퀴즈는 숨김 — 명소를 되살리면 퀴즈도 같이 돌아옴
+window.QUIZZES = window.QUIZZES.filter((q) => !q.spot || window.SPOTS.some((s) => s.id === q.spot));
 
 // 캐릭터 꾸미기 아이템 (포인트로 해금)
 // · slot: hat 모자 · bird 머리 위 새 · prop 소품   · price: 해금 포인트 (0 = 기본 제공)
