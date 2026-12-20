@@ -44,6 +44,23 @@ window.SPOTS = [
     detail: '숨비해안로의 서쪽 시작점입니다. 넓은 백사장과 얕은 바다로 여름 물놀이와 캠핑에 좋고, 주변에 해녀 마을이 있습니다.',
     duration: 40,
     lat: 33.5577, lng: 126.7592, approx: true,
+    video: 'video/gimnyeong-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 김녕해수욕장 영상
+  },
+  {
+    // 출처: 제주시 보도(2018, 김녕항 '아름다운 어항' 사업), 제주일보·제주매일 기사 (2022 개관, 해녀·바릇잡이 체험)
+    id: 'gimnyeongport',
+    name: '김녕수산문화복합센터',
+    category: 'culture',
+    emoji: '🐚',
+    short: '김녕항의 해녀 체험·수상레저 센터',
+    narration:
+      '김녕항에 자리한 김녕수산문화복합센터입니다. 제주시가 김녕항을 아름다운 어항으로 가꾸는 사업으로 지은 2층 건물로, 2022년에 문을 열었습니다. ' +
+      '전시실과 카페, 탈의실과 샤워실을 갖추고, 김녕 어촌계가 해녀 체험과 바릇잡이, 낚시 같은 바다 체험을 운영합니다. ' +
+      '해녀가 많은 김녕 바다를 직접 만나 보고 싶다면, 이곳에서 체험 일정을 확인해 보세요.',
+    detail: '김녕항의 수상레저·체험 시설(2층, 전시실·카페·탈의실·샤워실). 해녀 체험·바릇잡이 등 체험은 일정과 물때에 따라 달라지니 방문 전 확인하세요.',
+    duration: 30,
+    lat: 33.5585, lng: 126.7505, approx: true,
+    video: 'video/gimnyeong-fishery-center.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 센터 영상
   },
   {
     id: 'woljeong',
@@ -58,6 +75,7 @@ window.SPOTS = [
     detail: '고운 모래와 투명한 바다, 해안 카페 거리로 유명한 해변입니다. 주차 공간이 좁아 주말에는 붐빕니다.',
     duration: 40,
     lat: 33.5563, lng: 126.7958, approx: true,
+    video: 'video/woljeong-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 월정리 영상
   },
   {
     id: 'haengwon',
@@ -86,6 +104,7 @@ window.SPOTS = [
     detail: '물이 얕고 사람이 적은 해변입니다. 구좌 당근 밭과 돌담이 해안 가까이까지 이어집니다.',
     duration: 20,
     lat: 33.5337, lng: 126.8374, approx: true,
+    video: 'video/pyeongdae-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 평대리 해변 영상
   },
   {
     id: 'sehwa',
@@ -102,6 +121,11 @@ window.SPOTS = [
     lat: 33.5254, lng: 126.8597, approx: true,
     image: 'img/spots/sehwa-sea.jpg',
     credit: '사진: 해녀박물관 전망대에서 본 세화 바다 — Sgroey · CC BY-SA 4.0 · Wikimedia Commons',
+    // 영상이 여러 개면 카드·명소 화면 위에 버튼이 생겨 골라 볼 수 있음 (첫 번째가 먼저 재생)
+    video: [
+      { src: 'video/sehwa-beach.mp4', label: { ko: '세화해변', en: 'Beach', zh: '海边', ja: 'ビーチ', vi: 'Bãi biển' } },
+      { src: 'video/sehwa-market.mp4', label: { ko: '오일장', en: '5-day market', zh: '五日集市', ja: '五日市', vi: 'Chợ phiên' } },
+    ],
   },
   {
     id: 'museum',
@@ -119,6 +143,7 @@ window.SPOTS = [
     image: 'img/spots/museum.jpg',
     credit: '사진: Vanbasten 23 · CC BY-SA 3.0 · Wikimedia Commons',
     videos: ['sumbiTrail', 'bulteok'],
+    video: 'video/haenyeo-museum.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 해녀박물관 영상
   },
   {
     id: 'byeolbangjin',
@@ -191,6 +216,7 @@ window.SPOTS = [
     detail: '숨비해안로의 동쪽 끝입니다. 우도와 성산일출봉이 가깝게 보이고, 옛 소금밭 이야기가 남은 마을입니다.',
     duration: 20,
     lat: 33.4955, lng: 126.91, approx: true,
+    video: 'video/jongdal-beach.mp4', // 명소 화면 맨 위에서 바로 재생되는 종달리 해변 영상
   },
   {
     id: 'manjanggul',

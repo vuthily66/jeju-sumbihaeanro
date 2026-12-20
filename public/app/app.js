@@ -1587,6 +1587,7 @@
       ${order >= 0 ? `<span class="cnum" aria-hidden="true">${order + 1}</span>` : ''}
       ${StampTour.has(s.id) ? '<span class="stamped" aria-hidden="true">✓</span>' : ''}
       ${Quiz.pending(s.id) ? '<span class="qbadge" aria-hidden="true">Q</span>' : ''}
+      ${s.video ? '<span class="vbadge" aria-hidden="true">▶</span>' : ''}
       <span class="name">${esc(s.name.replace(/\s*\(.+\)/, ''))}</span>
     </span>`;
   }
@@ -2316,7 +2317,7 @@
       return `
         <button class="spot-card" data-go="spot/${s.id}">
           <div class="art">
-            ${s.image ? `<img src="../${esc(s.image)}" alt="" loading="lazy" />` : `<span class="emoji" aria-hidden="true">${esc(s.emoji || '📍')}</span>`}
+            ${s.image ? `<img src="../${esc(s.image)}" alt="" loading="lazy" />` : s.video ? `<video src="../${esc(spotClips(s)[0].src)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video><span class="vplay" aria-hidden="true"></span>` : `<span class="emoji" aria-hidden="true">${esc(s.emoji || '📍')}</span>`}
             <span class="cat cat-${s.category}">${esc(cat ? cat.label : '')}</span>
             ${s.duration ? `<span class="count">${ICON.clock}${esc(t('unit.min', { n: s.duration }))}</span>` : ''}
           </div>
@@ -2327,6 +2328,15 @@
 
   // ── 명소 영상 (유튜브 공식 채널, 누르면 그 자리에서 재생) ──
   const vtitle = (v) => v[lang] || v.en || v.ko;
+
+  // 앱에 넣은 명소 영상 파일: video 가 글자 하나면 영상 1개, 배열이면 여러 개 (버튼으로 골라 봄)
+  const spotClips = (s) => !s.video ? [] : Array.isArray(s.video) ? s.video : [{ src: s.video }];
+  function clipTabs(s) {
+    const clips = spotClips(s);
+    if (clips.length < 2) return '';
+    return `<div class="vid-tabs" role="tablist">${clips.map((c, i) => `
+      <button role="tab" data-action="vid-switch" data-src="../${esc(c.src)}" aria-selected="${i === 0}">${esc(c.label ? (c.label[lang] || c.label.en || c.label.ko) : String(i + 1))}</button>`).join('')}</div>`;
+  }
   function videosHtml(s) {
     const list = (s.videos || []).map((id) => [id, VIDEOS[id]]).filter(([, v]) => v);
     if (!list.length) return '';
@@ -2352,11 +2362,16 @@
     return `
       <div class="screen spot-detail">
         <div class="sd-scroll">
+          ${s.video ? `
+          <div class="sd-hero has-video">
+            <video src="../${esc(spotClips(s)[0].src)}#t=0.1" controls playsinline preload="metadata" aria-label="${esc(s.name)} ${esc(t('spot.video'))}"></video>
+            ${clipTabs(s)}
+          </div>` : `
           <button class="sd-hero${s.image ? '' : ' no-photo'}" ${s.image ? `data-action="zoom-photo" data-id="${s.id}" aria-label="${esc(t('spot.zoom'))}"` : 'tabindex="-1"'}>
             ${s.image ? `<img src="../${esc(s.image)}" alt="${esc(s.name)}" />` : `<span class="sd-emoji" aria-hidden="true">${esc(s.emoji || '📍')}</span>`}
             ${s.image ? `<span class="sd-zoom" aria-hidden="true">${ICON.expand}</span>` : ''}
             ${s.image && s.refPhoto ? `<span class="sd-ref">${esc(t('spot.refPhoto'))}</span>` : ''}
-          </button>
+          </button>`}
           <article class="sd-body">
             <span class="cat cat-${s.category}">${esc(cat ? cat.label : '')}</span>
             <h1>${esc(s.name)}</h1>
@@ -2456,17 +2471,27 @@
     }
     const cat = CATEGORIES.find((c) => c.id === s.category);
     return `
-      <div class="sheet-card">
+      <div class="sheet-card${s.video ? ' has-video' : ''}">
+        ${s.video ? `
+        <div class="vid-wrap">
+          <video class="ph" src="../${esc(spotClips(s)[0].src)}" autoplay muted loop playsinline preload="auto" aria-label="${esc(s.name)} ${esc(t('spot.video'))}"></video>
+          <span class="vid-badge" aria-hidden="true"><i></i>${esc(t('spot.video'))}</span>
+          ${clipTabs(s)}
+          <div class="vid-ctrl">
+            <button data-action="sheet-vid-sound" aria-label="${esc(t('spot.videoPlay'))}">🔇</button>
+            <button data-action="sheet-vid-full" aria-label="Full screen">⛶</button>
+          </div>
+        </div>` : `
         <button class="ph-wrap" data-go="spot/${s.id}" aria-label="${esc(t('map.more'))}">
           ${s.image ? `<img class="ph" src="../${esc(s.image)}" alt="" />` : `<span class="ph emoji">${esc(s.emoji || '📍')}</span>`}
-        </button>
+        </button>`}
         <div class="meta">
           <span class="cat cat-${s.category}">${esc(cat ? cat.label : '')}</span>
           <strong>${esc(s.name)}</strong>
           <span class="sub">${esc(s.short)}</span>
           <span class="time">${esc(t('map.visit', { t: t('unit.min', { n: s.duration }) }))}</span>
           ${s.approx ? `<span class="approx-note">${esc(t('map.approx'))}</span>` : ''}
-          ${s.credit ? `<span class="credit">${esc(s.credit)}</span>` : ''}
+          ${s.credit && !s.video ? `<span class="credit">${esc(s.credit)}</span>` : ''}
         </div>
         <button class="close" data-action="sheet-close" aria-label="${esc(t('map.close'))}">×</button>
       </div>
@@ -2586,6 +2611,28 @@
     else if (d.action === 'lang') openLangSheet();
     else if (d.action === 'back') { if (history.length > 1) history.back(); else navigate('home'); }
     else if (d.action === 'zoom-photo') openPhoto(spotById(d.id));
+    else if (d.action === 'sheet-vid-sound') {
+      // 지도 카드 영상: 처음엔 소리 없이 반복 재생, 누르면 소리 켜기/끄기
+      const v = el.closest('.vid-wrap').querySelector('video');
+      v.muted = !v.muted;
+      if (!v.muted) { Narrator.stop(); v.play().catch(() => {}); }
+      el.textContent = v.muted ? '🔇' : '🔊';
+    }
+    else if (d.action === 'vid-switch') {
+      // 영상이 여러 개인 명소: 버튼으로 다른 영상으로 바꿔 재생 (소리 켜짐/꺼짐 상태는 그대로)
+      const box = el.closest('.vid-wrap, .sd-hero');
+      const v = box.querySelector('video');
+      box.querySelectorAll('[data-action="vid-switch"]').forEach((b) => b.setAttribute('aria-selected', b === el));
+      if (v.getAttribute('src').split('#')[0] !== d.src) { v.src = d.src; v.play().catch(() => {}); }
+    }
+    else if (d.action === 'sheet-vid-full') {
+      const v = el.closest('.vid-wrap').querySelector('video');
+      v.muted = false; Narrator.stop();
+      el.closest('.vid-wrap').querySelector('[data-action="sheet-vid-sound"]').textContent = '🔊';
+      if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // 아이폰
+      v.play().catch(() => {});
+    }
     else if (d.action === 'play-video') {
       // 썸네일을 누를 때만 유튜브 플레이어를 불러옴 (그 전엔 유튜브에 아무것도 요청하지 않음)
       const v = VIDEOS[d.id];
@@ -3897,6 +3944,7 @@
     };
     // 명소 별칭 (이름 말고도 이렇게 물으면 알아들음)
     const ALIAS = {
+      gimnyeongport: ['수산문화', '수산센터', '복합센터', '김녕항', '해녀 체험', '해녀체험', 'fishery', 'gimnyeong port', '金宁港', '金寧港'],
       gimnyeong: ['김녕', '성세기', 'gimnyeong', '金宁', '金寧'],
       woljeong: ['월정', 'woljeong', '月汀'],
       haengwon: ['행원', '풍력', '풍차', '광해군', 'haengwon', 'wind', 'turbine', '风车', '风力', '杏源', '風車', 'cối gió', 'điện gió'],

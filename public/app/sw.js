@@ -1,6 +1,6 @@
 // 숨비해안로 앱 서비스 워커: 한 번 열면 앱 화면·사진을 폰에 저장해 두어 바닷가에서 신호가 약해도 열림.
 // 앱 파일을 고치면 VERSION 을 올리세요 (예: v2). 그래야 폰에 있는 옛 파일이 새 파일로 바뀝니다.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const APP_CACHE = 'sumbihaeanro-app-' + VERSION;
 const RUNTIME_CACHE = 'sumbihaeanro-runtime';
 
@@ -40,6 +40,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // 영상은 용량이 크고 부분 요청(Range)으로 받으므로 저장하지 않고 그대로 인터넷으로
+  if (url.origin === self.location.origin && url.pathname.endsWith('.mp4')) return;
 
   if (url.origin === self.location.origin) {
     // 앱 파일: 인터넷이 되면 새 파일, 안 되면 저장해 둔 파일

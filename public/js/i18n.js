@@ -1054,6 +1054,12 @@ window.CONTENT = {
           'Gimnyeong has long been a village of many haenyeo, Jeju’s women divers. If the tide is right, you may even see them diving with their tewak floats bobbing on the water. ' +
           'From here to Jongdal-ri it is about 25 kilometres. Keep the sea at your left shoulder and head east.',
       },
+      gimnyeongport: {
+        name: 'Gimnyeong Fisheries & Culture Center', short: 'A haenyeo-experience and water-leisure center at Gimnyeong Port',
+        narration: 'This is the Gimnyeong Fisheries and Culture Center at Gimnyeong Port. Jeju City built this two-storey building as part of a project to make the port more beautiful, and it opened in 2022. ' +
+          'It has an exhibition room, a café, changing rooms and showers, and the Gimnyeong fishing village runs sea experiences here, such as haenyeo diving, tide-pool gathering and fishing. ' +
+          'If you would like to meet the sea of Gimnyeong, a village of many haenyeo, check the experience schedule here.',
+      },
       woljeong: {
         name: 'Woljeong-ri Beach', short: 'A shore where the moon lingers, with a café street and windmills',
         narration: 'This is Woljeong-ri Beach. Woljeong is written with the characters for moon and waterside, and is read as “the shore where the moon lingers.” ' +
@@ -1139,6 +1145,12 @@ window.CONTENT = {
         narration: '这里是Sumbi海岸路的起点——金宁海水浴场，也叫Seongsegi海边。贝壳碎成的白沙、黑色的玄武岩和浅浅的翡翠色海水交相辉映。' +
           '金宁自古就是海女众多的村庄。赶上合适的潮时，还能看到海女们浮起浮球、下海作业。' +
           '从这里到终达里约25公里，让大海留在您的左肩，一路向东出发吧。',
+      },
+      gimnyeongport: {
+        name: '金宁水产文化综合中心', short: '金宁港的海女体验与水上休闲中心',
+        narration: '这里是位于金宁港的金宁水产文化综合中心。这座两层建筑是济州市美化渔港项目的一部分，于2022年开放。' +
+          '中心设有展览室、咖啡馆、更衣室和淋浴间，金宁渔村在这里运营海女体验、赶海和钓鱼等海洋体验活动。' +
+          '如果想亲身感受海女众多的金宁大海，不妨在这里查看体验日程。',
       },
       woljeong: {
         name: '月汀里海边', short: '月亮停留的海边，有咖啡街和风车的海滩',
@@ -1226,6 +1238,12 @@ window.CONTENT = {
           '金寧は昔から海女の多い村です。潮の具合がよければ、テワクを浮かべて潜る海女たちの姿が見られることもあります。' +
           'ここから終達里まで約25キロ。海を左肩に感じながら、東へ走ってみてください。',
       },
+      gimnyeongport: {
+        name: '金寧水産文化複合センター', short: '金寧港の海女体験・マリンレジャーセンター',
+        narration: '金寧港にある金寧水産文化複合センターです。済州市が港を美しく整える事業の一環として建てた2階建ての建物で、2022年にオープンしました。' +
+          '展示室やカフェ、更衣室とシャワー室があり、金寧の漁村が海女体験や磯遊び、釣りなどの海の体験を行っています。' +
+          '海女の多い金寧の海にふれてみたいなら、ここで体験のスケジュールを確かめてみてください。',
+      },
       woljeong: {
         name: '月汀里ビーチ', short: '月がとどまる海辺、カフェ通りと風車のあるビーチ',
         narration: '月汀里ビーチです。月汀は「月」と、水辺を表す「汀」の字を書き、「月がとどまる海辺」という意味だと解釈されています。' +
@@ -1311,6 +1329,12 @@ window.CONTENT = {
         narration: 'Đây là bãi biển Gimnyeong, điểm khởi đầu của đường ven biển Sumbi, còn được gọi là bãi biển Seongsegi. Cát trắng hình thành từ vỏ sò vỡ vụn, đá bazan đen và làn nước nông màu ngọc lục bảo hoà quyện vào nhau. ' +
           'Gimnyeong từ xưa đã là làng có nhiều haenyeo, những nữ thợ lặn Jeju. Nếu đúng con nước, bạn còn có thể thấy các haenyeo thả phao tewak và lặn biển. ' +
           'Từ đây đến Jongdal-ri khoảng 25 ki-lô-mét. Hãy để biển ở bên vai trái và đi về hướng đông nhé.',
+      },
+      gimnyeongport: {
+        name: 'Trung tâm Văn hoá Thuỷ sản Gimnyeong', short: 'Trung tâm trải nghiệm hải nữ và thể thao dưới nước ở cảng Gimnyeong',
+        narration: 'Đây là Trung tâm Văn hoá Thuỷ sản Gimnyeong ở cảng Gimnyeong. Thành phố Jeju xây toà nhà hai tầng này trong dự án làm đẹp cảng cá, và trung tâm mở cửa năm 2022. ' +
+          'Nơi đây có phòng trưng bày, quán cà phê, phòng thay đồ và phòng tắm; làng chài Gimnyeong tổ chức các trải nghiệm biển như lặn cùng hải nữ, bắt hải sản ở bãi đá và câu cá. ' +
+          'Nếu muốn tận mắt gặp biển Gimnyeong, ngôi làng có nhiều hải nữ, hãy xem lịch trải nghiệm tại đây.',
       },
       woljeong: {
         name: 'Bãi biển Woljeong-ri', short: 'Bờ biển nơi trăng dừng lại, với phố cà phê và cối xay gió',
