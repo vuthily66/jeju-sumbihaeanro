@@ -9,6 +9,12 @@
   const app = document.getElementById('app');
   const params = new URLSearchParams(location.search);
   const inPreview = window.parent !== window;
+  // 현장 좌표 기록(주소 끝에 ?survey)으로 이 기기에 저장한 명소 좌표를 먼저 씀
+  //  → 팀이 현장에서 좌표를 찍자마자 그 자리에서 스탬프를 시험해 볼 수 있음. 찍은 좌표는 복사해서 js/data.js 에 옮기면 모두에게 적용
+  try {
+    const fix = JSON.parse(localStorage.getItem('spotFix') || '{}');
+    SPOTS.forEach((s) => { const f = fix[s.id]; if (f) { s.lat = f.lat; s.lng = f.lng; s.approx = false; } });
+  } catch (e) {}
 
   // 콘솔 목업 안이면 기기별 상태바/하단 제스처 영역 여백 적용 (?safeTop=54&safeBottom=34)
   function setSafeArea(top, bottom) {
@@ -1426,7 +1432,7 @@
               <button class="stamp-card" data-go="stamps">
                 <span class="sc-txt">
                   <strong>${ICON.stamps}${esc(t('st.title'))}</strong>
-                  <span>${esc(t('st.homeSub', { n: StampTour.count(), total: StampTour.total() }))}</span>
+                  <span>${window.SHOW_SAMPLES ? esc(t('st.homeSub', { n: StampTour.count(), total: StampTour.total() })) : `${StampTour.count()} / ${StampTour.total()}`}</span>
                   <span class="sc-bar"><i style="width:${StampTour.total() ? (StampTour.count() / StampTour.total()) * 100 : 0}%"></i></span>
                 </span>
                 <span class="sc-mini" aria-hidden="true">${StampTour.spots().slice(0, 3).map((s) => StampTour.stampSvg(s, StampTour.has(s.id))).join('')}</span>
@@ -1765,7 +1771,8 @@
   const FAC = window.FACILITIES || { toilets: [], parking: [], paths: [] };
   FAC.bikes = FAC.bikes || [];
   FAC.cleanhouses = FAC.cleanhouses || [];
-  const LOCALS = window.LOCAL || { experiences: [], food: [] };
+  // 예시 가게·체험은 SHOW_SAMPLES(js/data.js)를 켰을 때만 (실제 운영에서는 꺼 둠)
+  const LOCALS = window.SHOW_SAMPLES ? (window.LOCAL || { experiences: [], food: [] }) : { experiences: [], food: [] };
   const ptext = (o) => o[lang] || o.en || o.ko; // 장소 글자 (ko·en·zh·ja·vi, 빠진 언어는 영어)
   let layerGroups = {};
   // 지금 제주 시각 (요일, 시, 분)
@@ -3464,6 +3471,7 @@
   // · 위치는 앱 화면이 켜져 있을 때만 확인됨 (브라우저 제한)
   const StampTour = (() => {
     const CFG = window.STAMP_TOUR || { radius: 20, maxAccuracy: 50, spots: [], rewards: [], couponDays: 30 };
+    if (!window.SHOW_SAMPLES) CFG.rewards = []; // 제휴 가게가 정해지기 전에는 쿠폰을 주지 않음 (없는 가게 쿠폰을 받으면 곤란하니까)
     const store = {
       get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -3635,7 +3643,8 @@
         <h2 id="tdTitle">${esc(t('st.done.title'))}</h2>
         <p class="td-sub">${esc(t('st.done.sub', { n: list.length }))}</p>
         <div class="td-coupons" hidden>${coupons.map((c, i) => couponCard(c, i)).join('')}</div>
-        <button class="btn primary td-btn" data-td="get">🎁 ${esc(t('st.done.get', { n: coupons.length }))}</button>`;
+        ${coupons.length ? `<button class="btn primary td-btn" data-td="get">🎁 ${esc(t('st.done.get', { n: coupons.length }))}</button>`
+          : `<button class="btn primary td-btn" data-td="book">${esc(t('bot.close'))}</button>`}`;
       document.body.appendChild(el);
       el.querySelector('.td-btn').focus();
       el.addEventListener('click', (e) => {
@@ -3816,15 +3825,16 @@
 
             <section class="st-passport">${Passport.button()}</section>
 
-            <section class="st-coupons">
+            ${!CFG.rewards.length && !coupons.length ? '' : `<section class="st-coupons">
               <div class="section-head"><h3>${esc(t('st.coupons'))}</h3>${done ? `<button class="link-btn" data-action="st-replay">${esc(t('st.replay'))}</button>` : ''}</div>
               ${coupons.length ? coupons.map((c, i) => couponCard(c, i)).join('')
                 : `<div class="st-locked">
                     ${CFG.rewards.map((r) => `<span class="lk" style="--cc:${r.color}"><b>${r.emoji}</b>${esc(t('reward.' + r.id + '.title'))}</span>`).join('')}
                     <p>🔒 ${esc(t('st.locked', { n: CFG.rewards.length }))} · ${esc(t('lc.sampleNote'))}</p>
                   </div>`}
-            </section>
+            </section>`}
 
+            ${dev || params.has('survey') ? surveyHtml(list) : ''}
             ${dev ? `
             <section class="st-dev">
               <p>🛠 ${esc(t('st.dev'))}</p>
@@ -3835,6 +3845,45 @@
           ${tabbar('stamps')}
           <span class="screen-label" style="bottom:calc(var(--safe-bottom) + var(--tabbar-h) + 14px)">09 STAMPS</span>
         </div>`;
+    }
+    // ── 현장 좌표 기록 (팀용, 주소 끝에 ?survey) ──
+    // 명소에서 '스탬프를 찍게 할 자리'에 서서 버튼을 누르면 GPS 좌표를 이 기기에 저장하고 바로 적용.
+    // 다 찍은 뒤 [기록 복사] → 카톡 등으로 보내면 js/data.js 의 lat/lng 에 옮겨 모두에게 적용
+    const FIX_MAX_ACC = 20; // 이보다 오차가 크면 기록하지 않음 (m)
+    const getFix = () => { try { return JSON.parse(localStorage.getItem('spotFix') || '{}'); } catch (e) { return {}; } };
+    function surveyHtml(list) {
+      const fix = getFix();
+      return `
+            <section class="st-dev st-survey">
+              <p>📍 <b>현장 좌표 기록 (팀용)</b><br>명소에서 스탬프를 찍게 할 자리에 서서 그 명소 버튼을 누르세요. GPS 오차가 ${FIX_MAX_ACC}m 이하일 때만 기록돼요. (${Object.keys(fix).length}/${list.length})</p>
+              <div>${list.map((s) => `<button class="chip${fix[s.id] ? ' on' : ''}" data-action="st-fix" data-id="${s.id}">${fix[s.id] ? '✓ ' : ''}${esc(shortName(s))}</button>`).join('')}</div>
+              <p id="stFixMsg" aria-live="polite"></p>
+              <div><button class="chip" data-action="st-fix-copy">📋 기록 복사</button><button class="chip warn" data-action="st-fix-clear">기록 지우기</button></div>
+            </section>`;
+    }
+    function fixHere(id) {
+      const s = spotById(id), msg = (m) => { const el = document.getElementById('stFixMsg'); if (el) el.textContent = m; };
+      if (!s || !navigator.geolocation) return msg('이 기기에서는 위치를 쓸 수 없어요.');
+      msg(`${shortName(s)} — 위치 확인 중… (하늘이 트인 곳에서 잠깐 기다려 주세요)`);
+      navigator.geolocation.getCurrentPosition((p) => {
+        const acc = Math.round(p.coords.accuracy);
+        if (acc > FIX_MAX_ACC) return msg(`오차가 ±${acc}m 라서 기록하지 않았어요. 잠시 뒤 다시 눌러 주세요.`);
+        const fix = getFix();
+        fix[id] = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc, at: new Date().toISOString() };
+        try { localStorage.setItem('spotFix', JSON.stringify(fix)); } catch (e) {}
+        s.lat = fix[id].lat; s.lng = fix[id].lng; s.approx = false;
+        render();
+        toast(`✓ ${shortName(s)} 좌표 기록 (±${acc}m)`);
+      }, (e) => msg(e.code === 1 ? '위치 권한을 허용해 주세요.' : '위치를 못 찾았어요. 다시 눌러 주세요.'),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+    }
+    function copyFix() {
+      const fix = getFix();
+      const lines = SPOTS.filter((s) => fix[s.id]).map((s) => `${s.id}: ${fix[s.id].lat}, ${fix[s.id].lng} (±${fix[s.id].acc}m) ${s.name}`);
+      if (!lines.length) return toast('아직 기록한 좌표가 없어요');
+      const text = `숨비해안로 명소 좌표 (${new Date().toLocaleDateString('ko-KR')})\n${lines.join('\n')}`;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+        .then(() => toast('복사했어요 · 카톡 등에 붙여 넣어 보내 주세요'), () => window.prompt('아래 글을 복사해 주세요', text));
     }
     // GPS 가 들어올 때마다 화면 전체를 다시 그리지 않고 글자만 바꿈
     function refreshLive() {
@@ -3854,6 +3903,9 @@
       if (name === 'st-start') start();
       else if (name === 'st-stop') stop();
       else if (name === 'st-sim') simulate(el.dataset.id);
+      else if (name === 'st-fix') fixHere(el.dataset.id);
+      else if (name === 'st-fix-copy') copyFix();
+      else if (name === 'st-fix-clear') { if (window.confirm('이 기기에 기록한 좌표를 모두 지울까요?')) { localStorage.removeItem('spotFix'); location.reload(); } }
       else if (name === 'st-coupon') openCoupon(el.dataset.id);
       else if (name === 'st-replay') celebrate();
       else if (name === 'st-locate') { mapSelected = el.dataset.id; mapCategory = 'all'; mapFocus = true; navigate('map'); }
@@ -4184,6 +4236,8 @@
       if (has(q, KW.homes)) return A('homes', {}, [{ label: t('bot.act.local'), act: 'go:local' }]);
       if (has(q, KW.parking)) return A('parking', { list: join(FAC.parking.map((p) => `${ptext(p)} ${t('cg.est')} ${t('cg.' + parkingLevel(p))}`)) },
         FAC.parking.map((p) => ({ label: `🅿️ ${ptext(p)}`, act: `place:parking:${p.id}` })));
+      if ((has(q, KW.exp) || has(q, KW.cafe) || has(q, KW.food)) && !LOCALS.experiences.length && !LOCALS.food.length)
+        return A('soon', {}, [{ label: t('bot.act.listen'), act: 'listen:sehwamarket' }]);
       if (has(q, KW.exp)) {
         const nowM = kstNow().h * 60 + kstNow().m, day = kstNow().day;
         const list = LOCALS.experiences.map((e) => {
@@ -4703,8 +4757,8 @@
           ${['exp', 'story', 'food', 'fac'].map((k) => `<button role="tab" aria-selected="${k === localTab}" data-action="lc-tab" data-id="${k}">${esc(t('lc.tab.' + k))}</button>`).join('')}
         </div>
         <div class="body">
-          <p class="lc-now">🕐 ${esc(t('lc.now', { d: dayName, t: kstClock() }))} · <span>${esc(t('lc.sampleNote'))}</span></p>
-          ${list}
+          <p class="lc-now">🕐 ${esc(t('lc.now', { d: dayName, t: kstClock() }))}${window.SHOW_SAMPLES ? ` · <span>${esc(t('lc.sampleNote'))}</span>` : ''}</p>
+          ${list || `<p class="lc-note">🛠 ${esc(t('lc.soon'))}</p>`}
         </div>
         ${tabbar('local')}
         <span class="screen-label" style="bottom:calc(var(--safe-bottom) + var(--tabbar-h) + 14px)">11 LOCAL</span>
@@ -4747,7 +4801,8 @@
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
     const MAX = 300, MAX_REPLY = 150;
     const now = Date.now();
-    const seed = TALK_SAMPLES.map((p) => ({ ...p, ts: now - p.ago * 60000, sample: true,
+    // 예시 글은 SHOW_SAMPLES 일 때만 (실제 운영에서 지어낸 후기를 진짜처럼 보이면 안 되니까)
+    const seed = (window.SHOW_SAMPLES ? TALK_SAMPLES : []).map((p) => ({ ...p, ts: now - p.ago * 60000, sample: true,
       replies: p.replies.map((r) => ({ ...r, ts: now - r.ago * 60000, sample: true })) }));
     function all() {
       const mine = st.posts.map((p) => ({ ...p, mine: true, likes: 0, replies: [] }));

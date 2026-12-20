@@ -8,6 +8,12 @@
 // 분류 id 는 화면 색(app.css 의 .cat-*)을 그대로 쓰려고 예전 id 를 재사용합니다:
 //   culture=해녀문화 · fortress=역사 · gov=오름·자연유산 · house=마을·포구·시장 · nature=해변
 
+// ── 예시 정보 스위치 ──
+// false (실제 운영): 지어낸 맛집·카페·체험, 스탬프 완주 쿠폰, 여행자 톡 예시 글을 보여 주지 않음 → '준비 중' 안내
+// true  (발표·시연): 예시를 '예시' 표시와 함께 보여 줌
+// 실제 가게가 정해지면 아래 window.LOCAL · STAMP_TOUR.rewards 를 진짜 정보로 바꾸고 true 로
+window.SHOW_SAMPLES = false;
+
 window.VILLAGE = {
   name: '숨비해안로', // 앱(서비스) 이름
   address: '제주특별자치도 제주시 구좌읍 (김녕해수욕장 ~ 종달 두문포 교차로)',
@@ -118,7 +124,7 @@ window.SPOTS = [
       '바로 옆에는 닷새마다 서는 세화민속오일장이, 언덕 위에는 제주해녀박물관이 있습니다.',
     detail: '아담한 백사장과 얕은 옥빛 바다가 있는 해변입니다. 바로 옆에 세화민속오일장, 가까이에 제주해녀박물관이 있습니다.',
     duration: 30,
-    lat: 33.5254, lng: 126.8597, approx: true,
+    lat: 33.52502, lng: 126.86042, approx: true, // 오픈스트리트맵 '세화해변' 모래사장 한가운데 (현장 확인 전)
     video: 'video/sehwa-beach.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 세화해수욕장 영상
   },
   {
@@ -133,7 +139,7 @@ window.SPOTS = [
       '장날이라면 해녀들이 잡은 해산물과 구좌 당근, 제주 먹거리를 구경해 보세요.',
     detail: '날짜 끝자리가 5·0인 날(5·10·15·20·25·30일) 열리는 오일장입니다. 오전에 가야 구경거리가 많습니다. 1932년 해녀항일운동의 시위 장소였습니다.',
     duration: 40,
-    lat: 33.5262, lng: 126.8575, approx: true,
+    lat: 33.52593, lng: 126.85792, approx: true, // 오픈스트리트맵 해맞이해안로 1412 '세화오일시장' 지점 (현장 확인 전)
     video: 'video/sehwa-market.mp4', // 지도 카드·명소 화면 맨 위에서 재생되는 오일장 영상
   },
   {
@@ -441,14 +447,11 @@ window.FACILITIES = {
     { id: 'wc-gimnyeong', lat: 33.5572, lng: 126.7600, access: true, ko: '김녕해수욕장 화장실', en: 'Gimnyeong Beach restroom', zh: '金宁海水浴场洗手间', ja: '金寧海水浴場のトイレ', vi: 'Nhà vệ sinh bãi biển Gimnyeong' },
     { id: 'wc-woljeong', lat: 33.5558, lng: 126.7965, access: false, ko: '월정리해변 공중화장실', en: 'Woljeong-ri Beach restroom', zh: '月汀里海边公共厕所', ja: '月汀里ビーチの公衆トイレ', vi: 'Nhà vệ sinh bãi biển Woljeong-ri' },
     { id: 'wc-museum', lat: 33.5241, lng: 126.8633, access: true, ko: '해녀박물관 화장실', en: 'Haenyeo Museum restroom', zh: '海女博物馆洗手间', ja: '海女博物館のトイレ', vi: 'Nhà vệ sinh Bảo tàng Hải nữ' },
-    { id: 'wc-hado', lat: 33.5145, lng: 126.8985, access: false, ko: '하도해변 공중화장실', en: 'Hado Beach restroom', zh: '下道海边公共厕所', ja: '下道ビーチの公衆トイレ', vi: 'Nhà vệ sinh bãi biển Hado' },
-    { id: 'wc-jimi', lat: 33.4995, lng: 126.8925, access: false, ko: '지미봉 입구 화장실', en: 'Jimibong trailhead restroom', zh: '地尾峰入口洗手间', ja: '地尾峰登山口のトイレ', vi: 'Nhà vệ sinh lối lên Jimibong' },
   ],
   parking: [
     { id: 'p-gimnyeong', lat: 33.5568, lng: 126.7605, busy: 0.2, ko: '김녕해수욕장 주차장', en: 'Gimnyeong Beach parking', zh: '金宁海水浴场停车场', ja: '金寧海水浴場の駐車場', vi: 'Bãi đỗ xe bãi biển Gimnyeong' },
     { id: 'p-woljeong', lat: 33.5555, lng: 126.7950, busy: 0.8, ko: '월정리해변 공영주차장', en: 'Woljeong-ri public parking', zh: '月汀里公共停车场', ja: '月汀里の公営駐車場', vi: 'Bãi đỗ xe công cộng Woljeong-ri' },
     { id: 'p-museum', lat: 33.5236, lng: 126.8622, busy: 0.1, ko: '해녀박물관 주차장', en: 'Haenyeo Museum parking', zh: '海女博物馆停车场', ja: '海女博物館の駐車場', vi: 'Bãi đỗ xe Bảo tàng Hải nữ' },
-    { id: 'p-jimi', lat: 33.4998, lng: 126.8918, busy: -0.3, ko: '지미봉 입구 주차 공간', en: 'Jimibong trailhead parking', zh: '地尾峰入口停车处', ja: '地尾峰登山口の駐車スペース', vi: 'Chỗ đỗ xe lối lên Jimibong' },
   ],
   // 자전거 대여소 (실제 가게) — 지도 레이어 '자전거 대여소', 체험·맛집 > 편의시설, 자전거 코스 화면에 함께 나옴
   // · 2026년 12월 인터넷 자료로 찾은 곳입니다. 영업 여부·시간·요금은 바뀔 수 있으니 운영 전 전화로 확인하세요.
